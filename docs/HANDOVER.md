@@ -1,9 +1,17 @@
 # FieldOS handover (current state)
 
 **Read this first.** It is the one page kept current for whoever (person or
-coding agent) takes the project over. Last updated 2026-11-27, app **1.8.3+28**,
+coding agent) takes the project over. Last updated 2026-12-03, app **1.8.3+28** (signed build
+in project files `launch/v1.8.3/`, not yet uploaded to Play),
 phone database schema **45**, 77 Supabase migrations, all of them live on
 production except those in `supabase/deferred/`.
+
+Review 2026-12-03: all changes since 1.8.0 were re-read (secure-storage session,
+wage-column lockout, AI consent, hold points, check-in guard, RLS rewrite, backup
+workflow); no defects found, and every migration through
+`20261128170000` is applied on production. CI: the frontend and release
+workflows now use Node 22 (dependencies need 22.22+). Dependabot is told to
+skip `xml`, `build_runner`, `drift_dev` until Flutter ships Dart 3.13.
 
 Anything older that disagrees with this page is out of date. The older
 `docs/AGENT_HANDOFF.md` and `docs/COMPLETION_PLAN.md` describe August 2026
