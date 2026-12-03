@@ -20,6 +20,11 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Need Dart 3.13; the Flutter stable we build with ships Dart 3.12.
+      # Lift these three together when Flutter's Dart reaches 3.13.
+      - dependency-name: "xml"
+      - dependency-name: "build_runner"
+      - dependency-name: "drift_dev"
 
   # Frontend (desktop app's UI).
   - package-ecosystem: "npm"
