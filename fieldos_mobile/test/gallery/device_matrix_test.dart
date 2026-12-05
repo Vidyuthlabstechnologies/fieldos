@@ -73,6 +73,7 @@ import 'package:fieldos_mobile/features/schedule/gantt_screen.dart';
 import 'package:fieldos_mobile/features/team/site_team_screen.dart';
 import 'package:fieldos_mobile/features/warehouse/warehouse_screen.dart';
 import 'package:fieldos_mobile/features/workers/worker_permits_screen.dart';
+import 'package:fieldos_mobile/features/portals/portal_screens.dart';
 import 'package:fieldos_mobile/providers.dart';
 import 'package:fieldos_mobile/sync/cloud_sync_providers.dart';
 
@@ -205,6 +206,8 @@ final Map<String, _Shot> _screens = {
   '60h_gantt': (c, p) => GanttScreen(project: p),
   '60i_site_permits': (c, p) => SitePermitsScreen(projectId: p.id),
   '60j_hire_register': (c, p) => HireRegisterScreen(projectId: p.id),
+  // Client/supplier/subcontractor homes read the cloud (pending network timers), so the matrix can't render them.
+  '61d_portal_join': (c, p) => const PortalJoinScreen(),
   '60k_site_team': (c, p) => SiteTeamScreen(project: p),
   for (var i = 0; i < appTourSteps().length; i++)
     '6${i.toString().padLeft(2, '0')}_tour': (c, p) =>
