@@ -62169,6 +62169,479 @@ class TaskChecksCompanion extends UpdateCompanion<TaskCheck> {
   }
 }
 
+class $ManpowerPlansTable extends ManpowerPlans
+    with TableInfo<$ManpowerPlansTable, ManpowerPlan> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ManpowerPlansTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _projectIdMeta = const VerificationMeta(
+    'projectId',
+  );
+  @override
+  late final GeneratedColumn<String> projectId = GeneratedColumn<String>(
+    'project_id',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 36,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tradeMeta = const VerificationMeta('trade');
+  @override
+  late final GeneratedColumn<String> trade = GeneratedColumn<String>(
+    'trade',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 60,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _daysPerWeekMeta = const VerificationMeta(
+    'daysPerWeek',
+  );
+  @override
+  late final GeneratedColumn<double> daysPerWeek = GeneratedColumn<double>(
+    'days_per_week',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _setByMeta = const VerificationMeta('setBy');
+  @override
+  late final GeneratedColumn<String> setBy = GeneratedColumn<String>(
+    'set_by',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    projectId,
+    trade,
+    daysPerWeek,
+    setBy,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'manpower_plans';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ManpowerPlan> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(
+        _projectIdMeta,
+        projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_projectIdMeta);
+    }
+    if (data.containsKey('trade')) {
+      context.handle(
+        _tradeMeta,
+        trade.isAcceptableOrUnknown(data['trade']!, _tradeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tradeMeta);
+    }
+    if (data.containsKey('days_per_week')) {
+      context.handle(
+        _daysPerWeekMeta,
+        daysPerWeek.isAcceptableOrUnknown(
+          data['days_per_week']!,
+          _daysPerWeekMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_daysPerWeekMeta);
+    }
+    if (data.containsKey('set_by')) {
+      context.handle(
+        _setByMeta,
+        setBy.isAcceptableOrUnknown(data['set_by']!, _setByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_setByMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ManpowerPlan map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ManpowerPlan(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      projectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_id'],
+      )!,
+      trade: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trade'],
+      )!,
+      daysPerWeek: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}days_per_week'],
+      )!,
+      setBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}set_by'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ManpowerPlansTable createAlias(String alias) {
+    return $ManpowerPlansTable(attachedDatabase, alias);
+  }
+}
+
+class ManpowerPlan extends DataClass implements Insertable<ManpowerPlan> {
+  final String id;
+  final String projectId;
+  final String trade;
+  final double daysPerWeek;
+  final String setBy;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const ManpowerPlan({
+    required this.id,
+    required this.projectId,
+    required this.trade,
+    required this.daysPerWeek,
+    required this.setBy,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['project_id'] = Variable<String>(projectId);
+    map['trade'] = Variable<String>(trade);
+    map['days_per_week'] = Variable<double>(daysPerWeek);
+    map['set_by'] = Variable<String>(setBy);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ManpowerPlansCompanion toCompanion(bool nullToAbsent) {
+    return ManpowerPlansCompanion(
+      id: Value(id),
+      projectId: Value(projectId),
+      trade: Value(trade),
+      daysPerWeek: Value(daysPerWeek),
+      setBy: Value(setBy),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ManpowerPlan.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ManpowerPlan(
+      id: serializer.fromJson<String>(json['id']),
+      projectId: serializer.fromJson<String>(json['projectId']),
+      trade: serializer.fromJson<String>(json['trade']),
+      daysPerWeek: serializer.fromJson<double>(json['daysPerWeek']),
+      setBy: serializer.fromJson<String>(json['setBy']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'projectId': serializer.toJson<String>(projectId),
+      'trade': serializer.toJson<String>(trade),
+      'daysPerWeek': serializer.toJson<double>(daysPerWeek),
+      'setBy': serializer.toJson<String>(setBy),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ManpowerPlan copyWith({
+    String? id,
+    String? projectId,
+    String? trade,
+    double? daysPerWeek,
+    String? setBy,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => ManpowerPlan(
+    id: id ?? this.id,
+    projectId: projectId ?? this.projectId,
+    trade: trade ?? this.trade,
+    daysPerWeek: daysPerWeek ?? this.daysPerWeek,
+    setBy: setBy ?? this.setBy,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ManpowerPlan copyWithCompanion(ManpowerPlansCompanion data) {
+    return ManpowerPlan(
+      id: data.id.present ? data.id.value : this.id,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      trade: data.trade.present ? data.trade.value : this.trade,
+      daysPerWeek: data.daysPerWeek.present
+          ? data.daysPerWeek.value
+          : this.daysPerWeek,
+      setBy: data.setBy.present ? data.setBy.value : this.setBy,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ManpowerPlan(')
+          ..write('id: $id, ')
+          ..write('projectId: $projectId, ')
+          ..write('trade: $trade, ')
+          ..write('daysPerWeek: $daysPerWeek, ')
+          ..write('setBy: $setBy, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    projectId,
+    trade,
+    daysPerWeek,
+    setBy,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ManpowerPlan &&
+          other.id == this.id &&
+          other.projectId == this.projectId &&
+          other.trade == this.trade &&
+          other.daysPerWeek == this.daysPerWeek &&
+          other.setBy == this.setBy &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ManpowerPlansCompanion extends UpdateCompanion<ManpowerPlan> {
+  final Value<String> id;
+  final Value<String> projectId;
+  final Value<String> trade;
+  final Value<double> daysPerWeek;
+  final Value<String> setBy;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const ManpowerPlansCompanion({
+    this.id = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.trade = const Value.absent(),
+    this.daysPerWeek = const Value.absent(),
+    this.setBy = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ManpowerPlansCompanion.insert({
+    required String id,
+    required String projectId,
+    required String trade,
+    required double daysPerWeek,
+    required String setBy,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       projectId = Value(projectId),
+       trade = Value(trade),
+       daysPerWeek = Value(daysPerWeek),
+       setBy = Value(setBy);
+  static Insertable<ManpowerPlan> custom({
+    Expression<String>? id,
+    Expression<String>? projectId,
+    Expression<String>? trade,
+    Expression<double>? daysPerWeek,
+    Expression<String>? setBy,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (projectId != null) 'project_id': projectId,
+      if (trade != null) 'trade': trade,
+      if (daysPerWeek != null) 'days_per_week': daysPerWeek,
+      if (setBy != null) 'set_by': setBy,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ManpowerPlansCompanion copyWith({
+    Value<String>? id,
+    Value<String>? projectId,
+    Value<String>? trade,
+    Value<double>? daysPerWeek,
+    Value<String>? setBy,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ManpowerPlansCompanion(
+      id: id ?? this.id,
+      projectId: projectId ?? this.projectId,
+      trade: trade ?? this.trade,
+      daysPerWeek: daysPerWeek ?? this.daysPerWeek,
+      setBy: setBy ?? this.setBy,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<String>(projectId.value);
+    }
+    if (trade.present) {
+      map['trade'] = Variable<String>(trade.value);
+    }
+    if (daysPerWeek.present) {
+      map['days_per_week'] = Variable<double>(daysPerWeek.value);
+    }
+    if (setBy.present) {
+      map['set_by'] = Variable<String>(setBy.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ManpowerPlansCompanion(')
+          ..write('id: $id, ')
+          ..write('projectId: $projectId, ')
+          ..write('trade: $trade, ')
+          ..write('daysPerWeek: $daysPerWeek, ')
+          ..write('setBy: $setBy, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncOutboxTable extends SyncOutbox
     with TableInfo<$SyncOutboxTable, SyncOutboxData> {
   @override
@@ -62828,6 +63301,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SafetyBreachesTable safetyBreaches = $SafetyBreachesTable(this);
   late final $GateChecksTable gateChecks = $GateChecksTable(this);
   late final $TaskChecksTable taskChecks = $TaskChecksTable(this);
+  late final $ManpowerPlansTable manpowerPlans = $ManpowerPlansTable(this);
   late final $SyncOutboxTable syncOutbox = $SyncOutboxTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -62926,6 +63400,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     safetyBreaches,
     gateChecks,
     taskChecks,
+    manpowerPlans,
     syncOutbox,
   ];
 }
@@ -93099,6 +93574,255 @@ typedef $$TaskChecksTableProcessedTableManager =
       TaskCheck,
       PrefetchHooks Function()
     >;
+typedef $$ManpowerPlansTableCreateCompanionBuilder =
+    ManpowerPlansCompanion Function({
+      required String id,
+      required String projectId,
+      required String trade,
+      required double daysPerWeek,
+      required String setBy,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ManpowerPlansTableUpdateCompanionBuilder =
+    ManpowerPlansCompanion Function({
+      Value<String> id,
+      Value<String> projectId,
+      Value<String> trade,
+      Value<double> daysPerWeek,
+      Value<String> setBy,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$ManpowerPlansTableFilterComposer
+    extends Composer<_$AppDatabase, $ManpowerPlansTable> {
+  $$ManpowerPlansTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trade => $composableBuilder(
+    column: $table.trade,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get daysPerWeek => $composableBuilder(
+    column: $table.daysPerWeek,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get setBy => $composableBuilder(
+    column: $table.setBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ManpowerPlansTableOrderingComposer
+    extends Composer<_$AppDatabase, $ManpowerPlansTable> {
+  $$ManpowerPlansTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trade => $composableBuilder(
+    column: $table.trade,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get daysPerWeek => $composableBuilder(
+    column: $table.daysPerWeek,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get setBy => $composableBuilder(
+    column: $table.setBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ManpowerPlansTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ManpowerPlansTable> {
+  $$ManpowerPlansTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get projectId =>
+      $composableBuilder(column: $table.projectId, builder: (column) => column);
+
+  GeneratedColumn<String> get trade =>
+      $composableBuilder(column: $table.trade, builder: (column) => column);
+
+  GeneratedColumn<double> get daysPerWeek => $composableBuilder(
+    column: $table.daysPerWeek,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get setBy =>
+      $composableBuilder(column: $table.setBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ManpowerPlansTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ManpowerPlansTable,
+          ManpowerPlan,
+          $$ManpowerPlansTableFilterComposer,
+          $$ManpowerPlansTableOrderingComposer,
+          $$ManpowerPlansTableAnnotationComposer,
+          $$ManpowerPlansTableCreateCompanionBuilder,
+          $$ManpowerPlansTableUpdateCompanionBuilder,
+          (
+            ManpowerPlan,
+            BaseReferences<_$AppDatabase, $ManpowerPlansTable, ManpowerPlan>,
+          ),
+          ManpowerPlan,
+          PrefetchHooks Function()
+        > {
+  $$ManpowerPlansTableTableManager(_$AppDatabase db, $ManpowerPlansTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ManpowerPlansTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ManpowerPlansTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ManpowerPlansTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> projectId = const Value.absent(),
+                Value<String> trade = const Value.absent(),
+                Value<double> daysPerWeek = const Value.absent(),
+                Value<String> setBy = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ManpowerPlansCompanion(
+                id: id,
+                projectId: projectId,
+                trade: trade,
+                daysPerWeek: daysPerWeek,
+                setBy: setBy,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String projectId,
+                required String trade,
+                required double daysPerWeek,
+                required String setBy,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ManpowerPlansCompanion.insert(
+                id: id,
+                projectId: projectId,
+                trade: trade,
+                daysPerWeek: daysPerWeek,
+                setBy: setBy,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ManpowerPlansTable, ManpowerPlan>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ManpowerPlansTable,
+                    ManpowerPlan
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ManpowerPlansTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ManpowerPlansTable,
+      ManpowerPlan,
+      $$ManpowerPlansTableFilterComposer,
+      $$ManpowerPlansTableOrderingComposer,
+      $$ManpowerPlansTableAnnotationComposer,
+      $$ManpowerPlansTableCreateCompanionBuilder,
+      $$ManpowerPlansTableUpdateCompanionBuilder,
+      (
+        ManpowerPlan,
+        BaseReferences<_$AppDatabase, $ManpowerPlansTable, ManpowerPlan>,
+      ),
+      ManpowerPlan,
+      PrefetchHooks Function()
+    >;
 typedef $$SyncOutboxTableCreateCompanionBuilder =
     SyncOutboxCompanion Function({
       Value<int> id,
@@ -93553,6 +94277,8 @@ class $AppDatabaseManager {
       $$GateChecksTableTableManager(_db, _db.gateChecks);
   $$TaskChecksTableTableManager get taskChecks =>
       $$TaskChecksTableTableManager(_db, _db.taskChecks);
+  $$ManpowerPlansTableTableManager get manpowerPlans =>
+      $$ManpowerPlansTableTableManager(_db, _db.manpowerPlans);
   $$SyncOutboxTableTableManager get syncOutbox =>
       $$SyncOutboxTableTableManager(_db, _db.syncOutbox);
 }

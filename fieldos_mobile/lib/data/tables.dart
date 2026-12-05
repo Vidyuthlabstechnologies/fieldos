@@ -2141,3 +2141,20 @@ class TaskChecks extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// The days of pay planned per week for one trade on a site (sum of the
+/// crew's days: 5 masons on a 6-day week is 30). The Labour tab compares
+/// the week's actual days with it. One row per trade is kept by reading the
+/// newest, so two phones adding "Mason" offline never clash on sync.
+class ManpowerPlans extends Table {
+  TextColumn get id => text()();
+  TextColumn get projectId => text().withLength(min: 1, max: 36)();
+  TextColumn get trade => text().withLength(min: 1, max: 60)();
+  RealColumn get daysPerWeek => real()();
+  TextColumn get setBy => text().withLength(min: 1, max: 64)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

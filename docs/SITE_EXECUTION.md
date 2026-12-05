@@ -218,3 +218,21 @@ stage: planning, running or on hold, handed over. Server:
   `docs/HANDOVER.md` ("Wage rates: the two-step cut-over").
 - Value engineering (project menu, money roles only): work value done against spend,
   spend per day, spend-ahead alert, delay days and their cost (`value_engineering.dart`).
+
+## Manpower plan and Labour this week (2026-12)
+
+Labour tab > **Labour this week**: days of pay by trade for the last 7 days
+(from the same day register as the wage sheet), against the 7 before. When
+the owner or a project manager has set the **manpower plan** (Set the plan:
+days of pay planned per week for each trade, e.g. 5 masons on a 6-day week =
+30), each trade shows `done of plan planned · %` instead.
+
+- Phone: Drift schema 46, table `manpower_plans` (one row per trade; the
+  newest row for a trade wins, so two phones never clash on sync). Code:
+  `features/labour/labour_trend.dart`, `manpower_plan_dialog.dart`,
+  `SiteOpsDao.setManpower` / `manpowerPlanFor`.
+- Server: migration `20261205100000_manpower_plan.sql` (`site_manpower_plan`;
+  only the owner or a project manager writes it, as themselves; site viewers
+  read only). SQL test: `supabase/tests/manpower_plan_test.sql`. Needs a line
+  in issue #132 and the `supabase-deploy` workflow (owner's OK).
+- Older app builds ignore the new table, so no minimum-build change is needed.

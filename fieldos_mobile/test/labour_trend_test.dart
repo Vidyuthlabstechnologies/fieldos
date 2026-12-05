@@ -69,4 +69,23 @@ void main() {
     final t = labourTrend(workers: [mason], punches: const [], marks: [_m('m', '2026-12-05', 2), _m('m', '2026-11-27', 1)], today: today);
     expect(changeLabel(t.trades.single), '100% बढ़ा');
   });
+
+  test('against a plan: percent of plan, planned trades with nobody on site, no plan no percent', () {
+    final t = labourTrend(
+      workers: [mason, helper],
+      punches: const [],
+      marks: [for (final d in ['2026-12-03', '2026-12-04', '2026-12-05']) _m('m', d, 1)],
+      today: today,
+      plan: const {'mason': 6, 'Carpenter': 12},
+    );
+    final byTrade = {for (final e in t.trades) e.trade: e};
+    expect(byTrade['Mason']!.plan, 6);
+    expect(byTrade['Mason']!.planPercent, 50);
+    expect(byTrade['Carpenter']!.thisDays, 0);
+    expect(byTrade['Carpenter']!.planPercent, 0);
+    expect(byTrade.containsKey('Helper'), isFalse, reason: 'no plan and no days');
+    final noPlan = labourTrend(workers: [mason], punches: const [], marks: [_m('m', '2026-12-05', 1)], today: today);
+    expect(noPlan.trades.single.plan, isNull);
+    expect(noPlan.trades.single.planPercent, isNull);
+  });
 }
