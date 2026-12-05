@@ -1,4 +1,4 @@
--- Checks 20261205100000_manpower_plan.sql. Run after `supabase start`:
+-- Checks 20261205120000_manpower_plan.sql. Run after `supabase start`:
 --   psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/manpower_plan_test.sql
 -- Everything runs in one transaction that is rolled back.
 begin;

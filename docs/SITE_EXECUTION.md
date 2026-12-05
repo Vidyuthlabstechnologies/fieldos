@@ -227,11 +227,11 @@ the owner or a project manager has set the **manpower plan** (Set the plan:
 days of pay planned per week for each trade, e.g. 5 masons on a 6-day week =
 30), each trade shows `done of plan planned · %` instead.
 
-- Phone: Drift schema 46, table `manpower_plans` (one row per trade; the
+- Phone: Drift schema 47, table `manpower_plans` (one row per trade; the
   newest row for a trade wins, so two phones never clash on sync). Code:
   `features/labour/labour_trend.dart`, `manpower_plan_dialog.dart`,
   `SiteOpsDao.setManpower` / `manpowerPlanFor`.
-- Server: migration `20261205100000_manpower_plan.sql` (`site_manpower_plan`;
+- Server: migration `20261205120000_manpower_plan.sql` (`site_manpower_plan`;
   only the owner or a project manager writes it, as themselves; site viewers
   read only). SQL test: `supabase/tests/manpower_plan_test.sql`. Needs a line
   in issue #132 and the `supabase-deploy` workflow (owner's OK).

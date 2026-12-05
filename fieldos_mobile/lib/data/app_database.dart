@@ -223,7 +223,7 @@ class AppDatabase extends _$AppDatabase {
             );
 
   @override
-  int get schemaVersion => 46;
+  int get schemaVersion => 47;
 
   // v3 shipped with no MigrationStrategy at all -- the default only creates
   // missing tables, never adds columns, so any additive change to an
@@ -502,7 +502,7 @@ class AppDatabase extends _$AppDatabase {
             await _addColumnIfMissing(m, tasks, tasks.verifyRequired);
             await _createTableIfMissing(m, taskChecks);
           }
-          if (from < 46) {
+          if (from < 47) {
             // The planned days of pay per trade, for plan against actual labour.
             await _createTableIfMissing(m, manpowerPlans);
           }
