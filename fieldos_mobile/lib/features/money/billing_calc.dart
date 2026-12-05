@@ -331,7 +331,22 @@ bool isValidInvoiceNumber(String number) => RegExp(r'^[A-Za-z0-9/-]{1,16}$').has
 /// when it can't be told. Building work is supplied where the site is
 /// (section 12(3) of the IGST Act): inside the state that is our own GST
 /// state; across states the client's GSTIN is the best guess the bill has.
-(String, String)? placeOfSupply({required String ourGstin, String? clientGstin, required bool interState}) {
+///
+/// [siteState] is the site's own GST state code, when the owner has set it.
+/// It is the state the law names, so it wins, but only while it agrees with
+/// the tax the bill was made with ([interState]); a bill made before the
+/// site's state was known keeps the place of supply it was priced for.
+(String, String)? placeOfSupply({
+  required String ourGstin,
+  String? clientGstin,
+  required bool interState,
+  String? siteState,
+}) {
+  final known = siteState == null ? null : gstStates[siteState];
+  if (known != null) {
+    final inter = siteIsInterState(ourGstin, siteState);
+    if (inter == null || inter == interState) return (known, siteState!);
+  }
   final from = interState ? (clientGstin ?? '') : ourGstin;
   if (from.trim().length < 2) return null;
   final code = from.trim().substring(0, 2);
@@ -400,6 +415,15 @@ String gstinCheckChar(String gstin) {
     sum += v ~/ 36 + v % 36;
   }
   return _base36[(36 - sum % 36) % 36];
+}
+
+/// Whether work at a site in [siteState] (a GST state code) is supplied
+/// across states from the supplier registered under [ourGstin]; null when
+/// either is not known.
+bool? siteIsInterState(String? ourGstin, String? siteState) {
+  final a = (ourGstin ?? '').trim();
+  if (a.length < 2 || siteState == null || !gstStates.containsKey(siteState)) return null;
+  return a.substring(0, 2) != siteState;
 }
 
 /// Inter-state when both GSTINs are known and their state codes differ.

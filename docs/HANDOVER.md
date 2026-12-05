@@ -248,6 +248,24 @@ Decisions for the owner, deliberately not built:
   `sales/pricing/`).
 - Prices for international markets are not approved.
 
+India compliance, re-check 5 Dec 2026: app and website policy and terms are
+identical and dated 23 Nov; GSTIN checksum, 16-character invoice numbers and
+the payslip footer were already built; the wage sheet is a WhatsApp text, not
+a PDF, so it needs no statutory footer. Built in this pass (schema v46, two
+migrations to deploy before the app build reaches users, then an isolation
+check): the AI assistant's add-worker card carries the 18+ statement;
+professional tax for Karnataka, Maharashtra (men and women rows), West
+Bengal and Gujarat beside Telangana and Andhra Pradesh
+(`20261205100000_pt_states.sql`; Karnataka and Maharashtra add the February
+amount); a company-set minimum daily wage (Overtime pay screen, India) that
+warns on the Workers tab and in Add worker, because state minimum wages are
+revised twice a year and FieldOS keeps no table that would go stale; and the
+site's state on a project (`20261205110000_project_site_state.sql`,
+`projects.site_state`, a GST state code, chosen on the bill form), which now
+drives CGST+SGST versus IGST and the place of supply on the bill. Still open:
+professional tax for Tamil Nadu and Kerala (half-yearly) and the smaller
+states; a state minimum-wage table.
+
 Bugs: none known and open in code. In-app reports arrive as issues labelled
 `bug-report`. Issue #95 is a stale RevenueCat configuration report from an
 early test build.

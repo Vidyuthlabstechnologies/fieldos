@@ -307,7 +307,8 @@ class _PayslipSheetState extends ConsumerState<PayslipSheet> {
         paidDays: d,
         advanceWanted: _num(_advance.text) ?? 0,
         advanceOwed: _owed,
-        otherDeduction: _num(_other.text) ?? 0);
+        otherDeduction: _num(_other.text) ?? 0,
+        month: int.tryParse(_line.month.substring(5, 7)));
   }
 
   Future<void> _run(Future<void> Function() f) async {

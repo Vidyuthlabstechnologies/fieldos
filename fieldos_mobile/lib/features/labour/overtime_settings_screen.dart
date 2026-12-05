@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:fieldos_mobile/core/format.dart';
 import 'package:fieldos_mobile/core/market.dart';
+import 'package:fieldos_mobile/features/labour/minimum_wage.dart';
 import 'package:fieldos_mobile/features/labour/wage_sheet.dart';
 import 'package:fieldos_mobile/l10n/language.dart';
 import 'package:fieldos_mobile/providers.dart';
@@ -25,6 +26,8 @@ class _OvertimeSettingsScreenState extends ConsumerState<OvertimeSettingsScreen>
   OvertimePolicy? _policy;
   final _rate = TextEditingController();
   String? _rateError;
+  final _minWage = TextEditingController();
+  String? _minWageError;
 
   @override
   void initState() {
@@ -34,11 +37,15 @@ class _OvertimeSettingsScreenState extends ConsumerState<OvertimeSettingsScreen>
       _rate.text = fmtQty(p.multiplier);
       setState(() => _policy = p);
     });
+    loadMinimumDailyWage(ref.read(appDatabaseProvider), widget.companyId).then((v) {
+      if (mounted && v != null) _minWage.text = fmtQty(v);
+    });
   }
 
   @override
   void dispose() {
     _rate.dispose();
+    _minWage.dispose();
     super.dispose();
   }
 
@@ -50,6 +57,23 @@ class _OvertimeSettingsScreenState extends ConsumerState<OvertimeSettingsScreen>
     }
     setState(() => _rateError = null);
     await saveOvertimeMultiplier(ref.read(appDatabaseProvider), widget.companyId, m);
+  }
+
+  Future<void> _saveMinWage(String typed) async {
+    final t = westernDigits(typed.trim()).replaceAll(',', '');
+    final db = ref.read(appDatabaseProvider);
+    if (t.isEmpty) {
+      setState(() => _minWageError = null);
+      await saveMinimumDailyWage(db, widget.companyId, null);
+      return;
+    }
+    final v = double.tryParse(t);
+    if (v == null || !validMinimumWage(v)) {
+      setState(() => _minWageError = tr('Enter an amount above zero'));
+      return;
+    }
+    setState(() => _minWageError = null);
+    await saveMinimumDailyWage(db, widget.companyId, v);
   }
 
   Future<void> _saveState(String? code) async {
@@ -84,6 +108,21 @@ class _OvertimeSettingsScreenState extends ConsumerState<OvertimeSettingsScreen>
                     trf('Overtime hours are paid at the hourly rate times this number. Default: {rate}.',
                         {'rate': fmtQty(market.overtime.multiplier)}),
                   ].join(' '),
+                  style: small,
+                ),
+              ],
+              if (minimumWageApplies) ...[
+                const SizedBox(height: 20),
+                TextField(
+                  key: const Key('min-daily-wage'),
+                  controller: _minWage,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(labelText: tr('Minimum daily wage'), prefixText: '₹ ', errorText: _minWageError),
+                  onChanged: _saveMinWage,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  tr("Your state's minimum wage for building work, from its labour department. FieldOS warns when a worker's daily wage is lower. Leave it empty to turn this off."),
                   style: small,
                 ),
               ],

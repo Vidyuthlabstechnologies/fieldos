@@ -11,6 +11,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fieldos_mobile/agents/assistant_tools.dart';
+import 'package:fieldos_mobile/core/market.dart';
 import 'package:fieldos_mobile/data/app_database.dart';
 
 void main() {
@@ -152,6 +153,15 @@ void main() {
         'Mark present at Narapally Villa: A, B');
     expect(() => tools.describe('add_expense', {'project_id': 'other', 'amount': 1, 'category': 'Fuel'}),
         throwsA(isA<ToolInputError>()));
+  });
+
+  test('India: the add_worker card says the worker is 18 or older, other markets do not', () async {
+    final input = {'project_id': 'p1', 'name': 'Raju'};
+    addTearDown(() => debugSetMarket(Market.india));
+    debugSetMarket(Market.india);
+    expect(await tools.describe('add_worker', input), 'Add worker Raju at Narapally Villa · This worker is 18 or older');
+    debugSetMarket(Market.uk);
+    expect(await tools.describe('add_worker', input), 'Add worker Raju at Narapally Villa');
   });
 
   test('open_screen hands back a button; project screens need a real project', () async {
