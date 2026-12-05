@@ -696,7 +696,7 @@ class _NewBillScreenState extends ConsumerState<NewBillScreen> {
   @override
   Widget build(BuildContext context) {
     // The profile (our GSTIN) loads after the form opens; the site's state needs it.
-    ref.listen(billingProfileProvider(widget.project.companyId), (_, __) => _gstinChanged());
+    ref.listen(billingProfileProvider(widget.project.companyId), (_, _) => _gstinChanged());
     final theme = Theme.of(context);
     final bills = ref.watch(billsProvider(widget.project.id)).value ?? const <ClientBill>[];
     final profile = ref.watch(billingProfileProvider(widget.project.companyId)).value ?? const BillingProfile();
