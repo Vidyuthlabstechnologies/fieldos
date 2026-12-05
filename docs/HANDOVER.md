@@ -248,6 +248,18 @@ Decisions for the owner, deliberately not built:
   `sales/pricing/`).
 - Prices for international markets are not approved.
 
+India compliance, re-check 5 Dec 2026 (app and website policy and terms are
+identical and dated 23 Nov; GSTIN checksum, 16-character invoice numbers and
+the payslip footer are built; the wage sheet is a WhatsApp text, not a PDF,
+so it needs no statutory footer). Closed: the AI assistant's add-worker card
+now carries the 18+ statement in the India app. Still open, needs a
+decision or an accountant: professional tax only knows Telangana and Andhra
+Pradesh (Karnataka, Maharashtra, West Bengal, Gujarat, Tamil Nadu need
+slabs checked against each state's notification, plus a migration for the
+`pt_state` check); no state minimum-wage warning; place of supply by site
+state. Migrations dated 26 to 28 Nov are not logged in issue #132, so
+confirm they are live in production.
+
 Bugs: none known and open in code. In-app reports arrive as issues labelled
 `bug-report`. Issue #95 is a stale RevenueCat configuration report from an
 early test build.
