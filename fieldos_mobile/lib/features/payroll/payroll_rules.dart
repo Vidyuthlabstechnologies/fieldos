@@ -12,8 +12,9 @@
 /// - ESI: when the full monthly salary is Rs 21,000 or less, 0.75% from
 ///   the employee and 3.25% from the company on what was earned, each
 ///   rounded up to the rupee.
-/// - Professional tax, Telangana and Andhra Pradesh slabs on what was
-///   earned: nil up to Rs 15,000, Rs 150 up to Rs 20,000, Rs 200 above.
+/// - Professional tax by the state's own slabs on what was earned
+///   ([professionalTax]): Telangana, Andhra Pradesh, Karnataka, Maharashtra,
+///   West Bengal, Gujarat.
 /// - An advance is recovered from the pay, never more than is left of it
 ///   or more than is still owed.
 ///
