@@ -18,6 +18,7 @@ import 'package:fieldos_mobile/features/attendance/attendance_camera.dart';
 import 'package:fieldos_mobile/features/attendance/staff_attendance.dart' show geoCheck;
 import 'package:fieldos_mobile/features/labour/attendance_list.dart';
 import 'package:fieldos_mobile/features/labour/day_register.dart';
+import 'package:fieldos_mobile/features/labour/labour_trend.dart';
 import 'package:fieldos_mobile/features/labour/day_register_screen.dart';
 import 'package:fieldos_mobile/features/labour/wage_sheet_screen.dart';
 import 'package:fieldos_mobile/providers.dart';
@@ -116,6 +117,7 @@ class _LabourViewState extends ConsumerState<LabourView> {
             ),
         ]),
         _TodayHeadcount(projectId: widget.projectId),
+        LabourTrendCard(projectId: widget.projectId, showCost: ref.watch(siteFinanceProvider(widget.projectId)).value ?? false),
         const SizedBox(height: 12),
         attendance.when(
           data: (rows) => rows.isEmpty
