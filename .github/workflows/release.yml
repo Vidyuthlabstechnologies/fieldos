@@ -94,6 +94,9 @@ jobs:
           # not secrets). Default: the live site on Netlify.
           PRIVACY_POLICY_URL: ${{ vars.PRIVACY_POLICY_URL || 'https://fieldos-mldynamic.netlify.app/privacy-policy.html' }}
           TERMS_URL: ${{ vars.TERMS_URL || 'https://fieldos-mldynamic.netlify.app/terms-of-use.html' }}
+          # Public repo: symbols would be public too, which undoes obfuscation.
+          # Build obfuscated builds where the symbols can be kept private.
+          FIELDOS_OBFUSCATE: '0'
         run: bash tool/android/build_store_release.sh
 
       - uses: actions/upload-artifact@v7

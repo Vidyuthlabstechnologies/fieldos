@@ -9,6 +9,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 import { type Claimed, dispatch } from "./core.ts";
+import { pinnedPost, socketsMissing } from "./pinned.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -19,6 +20,25 @@ async function resolve(host: string): Promise<string[]> {
   const out = [...(a.status === "fulfilled" ? a.value : []), ...(aaaa.status === "fulfilled" ? aaaa.value : [])];
   if (out.length === 0 && a.status === "rejected") throw a.reason;
   return out;
+}
+
+// Connects to the address deliver() checked (see pinned.ts). Only a runtime
+// without raw sockets falls back to plain fetch().
+async function sendPinned(url: string, init: RequestInit, addrs?: string[]): Promise<Response> {
+  if (addrs && addrs.length > 0) {
+    try {
+      const r = await pinnedPost(url, addrs, {
+        headers: init.headers as Record<string, string>,
+        body: init.body as string,
+        signal: init.signal as AbortSignal,
+      });
+      return new Response(null, { status: r.status });
+    } catch (e) {
+      if (!socketsMissing(e)) throw e;
+      console.error("raw sockets unavailable, using fetch", (e as Error).message);
+    }
+  }
+  return await fetch(url, init);
 }
 
 Deno.serve(async (req) => {
@@ -41,7 +61,7 @@ Deno.serve(async (req) => {
           if (error) console.error("webhook_report failed", id, error.message);
         },
       },
-      { fetch: (url, init) => fetch(url, init), resolve, now: () => Date.now() },
+      { fetch: sendPinned, resolve, now: () => Date.now() },
     );
     return Response.json(result);
   } catch (e) {

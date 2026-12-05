@@ -99,6 +99,23 @@ jobs:
           fi
           echo "## Office redirect on the list: $OFFICE_URL" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Auth settings audit (read only)
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o cur.json -w '%{http_code}' "https://api.supabase.com/v1/projects/$REF/config/auth" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN")
+          [ "$code" = "200" ] || { echo "::error::reading auth config: HTTP $code"; exit 1; }
+          # Only settings that matter for abuse and takeover; no secrets, no addresses.
+          jq '{disable_signup, external_email_enabled, external_anonymous_users_enabled, mailer_autoconfirm,
+               password_min_length, password_required_characters, rate_limit_email_sent, rate_limit_sms_sent,
+               rate_limit_otp, rate_limit_verify, rate_limit_token_refresh, rate_limit_anonymous_users,
+               mailer_otp_exp, sms_otp_exp, jwt_exp, refresh_token_rotation_enabled,
+               security_refresh_token_reuse_interval, security_update_password_require_reauthentication,
+               security_manual_linking_enabled, mfa_max_enrolled_factors, site_url,
+               redirect_urls: ((.uri_allow_list // "") | split(",") | length)}' cur.json | tee audit.json
+          { echo '## Auth settings (read only)'; echo '```json'; cat audit.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          rm -f cur.json audit.json
+
       - name: Delete selfies of days already decided
         if: ${{ inputs.purge_verified_selfies }}
         run: |

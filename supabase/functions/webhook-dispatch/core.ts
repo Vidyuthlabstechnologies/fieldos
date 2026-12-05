@@ -22,7 +22,8 @@ export type Store = {
 };
 
 export type Net = {
-  fetch(url: string, init: RequestInit): Promise<Response>;
+  /** [addrs] are the checked addresses; a sender that can should connect to those, not look the name up again. */
+  fetch(url: string, init: RequestInit, addrs?: string[]): Promise<Response>;
   /** Every address the host name resolves to (A and AAAA). */
   resolve(host: string): Promise<string[]>;
   now(): number;
@@ -147,7 +148,7 @@ export async function deliver(d: Claimed, net: Net): Promise<{ status: number; e
         "fieldos-event-type": d.event_type,
       },
       body,
-    });
+    }, addrs);
     await res.body?.cancel();
     if (res.status >= 200 && res.status < 300) return { status: res.status, error: null };
     return {
