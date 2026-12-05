@@ -18,6 +18,7 @@ import 'package:fieldos_mobile/data/app_database.dart';
 import 'package:fieldos_mobile/providers.dart';
 import 'package:fieldos_mobile/features/money/expense_heads.dart';
 import 'package:fieldos_mobile/l10n/language.dart';
+import 'package:fieldos_mobile/features/import/choose_file_button.dart';
 import 'package:fieldos_mobile/features/mascot/mitra.dart';
 
 class WorkersView extends ConsumerStatefulWidget {
@@ -180,6 +181,8 @@ class _WorkersViewState extends ConsumerState<WorkersView> {
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('One worker per line: name, skill, phone, daily wage. Only the name is needed.'),
                     style: Theme.of(ctx).textTheme.bodySmall),
+                const SizedBox(height: 8),
+                ChooseFileButton(onText: (t) => setLocal(() => text.text = t)),
                 const SizedBox(height: 8),
                 TextField(
                   controller: text,

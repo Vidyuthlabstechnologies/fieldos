@@ -134,6 +134,22 @@ void main() {
     expect(find.text('500 nos'), findsOneWidget);
   });
 
+  testWidgets('many materials are added as opening stock from pasted rows', (tester) async {
+    final (container, db, _, me) = await setUpCompany(tester);
+    await pumpApp(tester, container, Scaffold(body: StockView(projectId: 'p-1', userId: me)));
+    await tester.tap(find.byKey(const Key('add-many-stock-empty')));
+    await settle(tester);
+    expect(find.byKey(const Key('choose-table-file')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('many-stock-text')), 'Cement, 120, bag\nSand, 18, load\nNo quantity here');
+    await tester.tap(find.byKey(const Key('many-stock-add')));
+    await settle(tester);
+    final receipts = (await tester.runAsync(() => db.materialDao.forProject('p-1')))!;
+    expect(receipts.map((r) => (r.materialName, r.quantity, r.unit, r.amount)).toSet(),
+        {('Cement', 120.0, 'bag', 0.0), ('Sand', 18.0, 'load', 0.0)});
+    expect(receipts.every((r) => r.notes == 'Opening stock'), isTrue);
+    expect(find.text('120 bag'), findsOneWidget);
+  });
+
   testWidgets('a tool is added and handed over', (tester) async {
     final (container, _, companyId, me) = await setUpCompany(tester);
     await pumpApp(tester, container, WarehouseScreen(companyId: companyId, userId: me));
