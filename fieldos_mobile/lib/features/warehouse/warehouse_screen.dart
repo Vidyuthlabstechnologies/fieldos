@@ -108,7 +108,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(tr('Stores and tools')),
-          bottom: TabBar(tabs: [
+          bottom: AppBarTabs(tabs: [
             Tab(text: tr('Stock')),
             Tab(text: tr('On the way')),
             Tab(text: tr('Tools')),

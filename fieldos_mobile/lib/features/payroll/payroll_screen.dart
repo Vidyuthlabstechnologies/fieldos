@@ -84,7 +84,7 @@ class _StaffSalariesScreenState extends ConsumerState<StaffSalariesScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(tr('Staff salaries')),
-          bottom: TabBar(tabs: [Tab(text: tr('Month')), Tab(text: tr('Staff'))]),
+          bottom: AppBarTabs(tabs: [Tab(text: tr('Month')), Tab(text: tr('Staff'))]),
         ),
         body: async.when(
           loading: () => const Center(child: CircularProgressIndicator()),

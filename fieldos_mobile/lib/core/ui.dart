@@ -416,3 +416,46 @@ IconData get currencyIcon => switch (currentMarket) {
       Market.uk => Icons.currency_pound_rounded,
       _ => Icons.payments_outlined,
     };
+
+
+/// Tabs for the bottom of an [AppBar]. The theme's tab colours are for tabs on
+/// the page (navy selected label); on the navy app bar that made the selected
+/// tab's label invisible and the others faint. These are white on navy.
+class AppBarTabs extends StatelessWidget implements PreferredSizeWidget {
+  const AppBarTabs({super.key, required this.tabs, this.isScrollable = false});
+  final List<Widget> tabs;
+  final bool isScrollable;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kTextTabBarHeight + 2);
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: TabBar(
+          tabs: tabs,
+          isScrollable: isScrollable,
+          tabAlignment: isScrollable ? TabAlignment.start : null,
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white70,
+          indicatorColor: Brand.amber,
+          indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
+        ),
+      );
+}
+
+/// An app bar title that may take two lines: "Site name: what this is" was cut
+/// to "Site name: quality, safety and ..." on a normal phone.
+class AppBarTitle extends StatelessWidget {
+  const AppBarTitle(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 16, height: 1.2),
+      );
+}

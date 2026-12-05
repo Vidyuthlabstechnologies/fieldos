@@ -54,6 +54,14 @@ import 'package:fieldos_mobile/features/team/team_sync_screen.dart';
 import 'package:fieldos_mobile/features/tour/app_tour.dart';
 import 'package:fieldos_mobile/l10n/language.dart';
 import 'package:fieldos_mobile/l10n/language_welcome.dart';
+import 'package:fieldos_mobile/features/close/week_close_screen.dart';
+import 'package:fieldos_mobile/features/commercial/commercial_screens.dart';
+import 'package:fieldos_mobile/features/commercial/exceptions_screen.dart';
+import 'package:fieldos_mobile/features/execution/execution_portfolio_screen.dart';
+import 'package:fieldos_mobile/features/execution/pre_construction_screen.dart';
+import 'package:fieldos_mobile/features/execution/site_ops_screen.dart';
+import 'package:fieldos_mobile/features/execution/value_engineering_screen.dart';
+import 'package:fieldos_mobile/features/security/app_lock.dart';
 import 'package:fieldos_mobile/providers.dart';
 import 'package:fieldos_mobile/sync/cloud_sync_providers.dart';
 
@@ -164,6 +172,17 @@ final Map<String, _Shot> _screens = {
   '48_bug_report': (c, p) => const BugReportScreen(),
   '50_site_brief': (c, p) => OwnerBriefScreen(companyId: p.companyId, companyName: 'Sri Sai Constructions'),
   '51_who_you_owe': (c, p) => PayablesScreen(companyId: p.companyId),
+  '52_pre_construction': (c, p) => PreConstructionScreen(project: p),
+  '53_value_engineering': (c, p) => ValueEngineeringScreen(project: p),
+  for (var i = 0; i < 3; i++) '54${i}_site_ops': (c, p) => SiteOpsScreen(project: p, initialTab: i),
+  '55_execution_portfolio': (c, p) => ExecutionPortfolioScreen(companyId: p.companyId),
+  '56_company_standards': (c, p) => CompanyStandardsScreen(companyId: p.companyId),
+  for (var i = 0; i < 3; i++) '57${i}_commercial': (c, p) => CommercialScreen(project: p, initialTab: i),
+  '58_commercial_exceptions': (c, p) => CommercialExceptionsScreen(companyId: p.companyId),
+  '59_weekly_close_list': (c, p) => WeeklyCloseListScreen(companyId: p.companyId),
+  '590_week_close': (c, p) => WeekCloseScreen(project: p, weekOf: DateTime.now()),
+  '591_pin_pad': (c, p) => Scaffold(body: PinPad(title: 'Enter your PIN', note: '3 tries left', onSubmit: (_) async => false, onForgot: () {})),
+  '592_pin_locked': (c, p) => Scaffold(body: PinPad(title: 'Enter your PIN', lockedFor: const Duration(seconds: 90), onSubmit: (_) async => false)),
   for (var i = 0; i < appTourSteps().length; i++)
     '6${i.toString().padLeft(2, '0')}_tour': (c, p) =>
         AppTourScreen(companyId: p.companyId, project: p, initialStep: i),

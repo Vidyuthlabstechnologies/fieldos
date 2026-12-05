@@ -64,8 +64,8 @@ class CommercialScreen extends ConsumerWidget {
       initialIndex: initialTab,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(trf('{site}: contracts and cost', {'site': project.name})),
-          bottom: TabBar(isScrollable: true, tabs: [
+          title: AppBarTitle(trf('{site}: contracts and cost', {'site': project.name})),
+          bottom: AppBarTabs(isScrollable: true, tabs: [
             Tab(text: tr('Work orders')),
             Tab(text: tr('Variations')),
             Tab(text: tr('Cost to complete')),

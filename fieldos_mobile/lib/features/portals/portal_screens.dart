@@ -307,7 +307,7 @@ class SupplierHomeScreen extends ConsumerWidget {
                 onPressed: () => ref.invalidate(supplierPortalProvider)),
             _portalMenu(ref),
           ],
-          bottom: TabBar(tabs: [Tab(text: tr('Price requests')), Tab(text: tr('Orders'))]),
+          bottom: AppBarTabs(tabs: [Tab(text: tr('Price requests')), Tab(text: tr('Orders'))]),
         ),
         body: async.when(
           loading: () => const Center(child: CircularProgressIndicator()),

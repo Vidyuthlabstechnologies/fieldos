@@ -54,8 +54,8 @@ class PreConstructionScreen extends ConsumerWidget {
       length: tabs.length,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(trf('{site}: approvals and drawings', {'site': project.name})),
-          bottom: TabBar(isScrollable: true, tabs: [for (final t in tabs) Tab(text: t)]),
+          title: AppBarTitle(trf('{site}: approvals and drawings', {'site': project.name})),
+          bottom: AppBarTabs(isScrollable: true, tabs: [for (final t in tabs) Tab(text: t)]),
         ),
         body: Column(children: [
           Container(

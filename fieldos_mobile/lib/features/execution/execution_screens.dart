@@ -105,8 +105,8 @@ class SiteExecutionScreen extends ConsumerWidget {
       initialIndex: initialTab,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(trf('{site}: plan, quality and handover', {'site': project.name})),
-          bottom: TabBar(
+          title: AppBarTitle(trf('{site}: plan, quality and handover', {'site': project.name})),
+          bottom: AppBarTabs(
             isScrollable: true,
             tabs: [
               Tab(text: tr('Two-week lookahead')),

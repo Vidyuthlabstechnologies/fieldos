@@ -66,8 +66,8 @@ class SiteOpsScreen extends ConsumerWidget {
       initialIndex: start,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(trf('{site}: quality, safety and security', {'site': project.name})),
-          bottom: TabBar(isScrollable: true, tabs: [
+          title: AppBarTitle(trf('{site}: quality, safety and security', {'site': project.name})),
+          bottom: AppBarTabs(isScrollable: true, tabs: [
             Tab(text: tr('Quality tests')),
             Tab(text: tr('Safety breaches')),
             Tab(text: tr('Security gate')),
