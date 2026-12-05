@@ -23,6 +23,7 @@ import 'package:fieldos_mobile/features/export/export_action.dart';
 import 'package:fieldos_mobile/features/close/week_close_screen.dart';
 import 'package:fieldos_mobile/features/daily/today_screen.dart';
 import 'package:fieldos_mobile/features/commercial/commercial_screens.dart';
+import 'package:fieldos_mobile/auth/site_roles.dart';
 import 'package:fieldos_mobile/features/team/site_team_screen.dart';
 import 'package:fieldos_mobile/features/money/measurement_book_screen.dart';
 import 'package:fieldos_mobile/features/procurement/supplier_invoices_screen.dart';
@@ -67,8 +68,12 @@ class ProjectDetailScreen extends ConsumerStatefulWidget {
   ConsumerState<ProjectDetailScreen> createState() => _ProjectDetailScreenState();
 }
 
-class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> with SingleTickerProviderStateMixin {
-  late final TabController _tabs;
+class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> with TickerProviderStateMixin {
+  late TabController _tabs;
+
+  /// The tabs this person sees, as numbers of the full list (see
+  /// [projectTabsFor]). The controller has one entry per shown tab.
+  List<int> _visible = [for (var i = 0; i < projectTabCount; i++) i];
   late String _status = widget.project.status;
   void Function()? _liveUpdateCallback;
   void Function()? _liveDprUpdateCallback;
@@ -81,7 +86,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> with 
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 12, vsync: this, initialIndex: widget.initialTab.clamp(0, 11));
+    _tabs = TabController(length: projectTabCount, vsync: this, initialIndex: widget.initialTab.clamp(0, projectTabCount - 1));
     _maybeSubscribeToLiveUpdates();
   }
 
@@ -169,8 +174,99 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> with 
     }
   }
 
+  /// Rebuilds the tab controller when the person's role changes which tabs
+  /// show, keeping them on the same tab if it is still there.
+  void _showTabs(List<int> visible) {
+    if (_visible.length == visible.length && [for (var i = 0; i < visible.length; i++) _visible[i] == visible[i]].every((x) => x)) return;
+    final current = _visible[_tabs.index];
+    final at = visible.indexOf(current);
+    final old = _tabs;
+    _visible = visible;
+    _tabs = TabController(length: visible.length, vsync: this, initialIndex: at < 0 ? 0 : at);
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
+
   @override
   Widget build(BuildContext context) {
+    _showTabs(projectTabsFor(ref.watch(mySiteAccessProvider(widget.project.id)).value));
+    final visible = _visible;
+    final allTabs = <Tab>[
+      Tab(text: tr('Tasks'), icon: Icon(Icons.checklist)),
+      Tab(text: tr('DPR'), icon: Icon(Icons.edit_note)),
+      Tab(text: tr('Issues'), icon: Icon(Icons.report_problem)),
+      Tab(text: tr('Chat'), icon: Icon(Icons.forum)),
+      Tab(text: tr('Procure'), icon: Icon(Icons.shopping_cart)),
+      Tab(text: tr('Labour'), icon: Icon(Icons.people)),
+      Tab(text: tr('Money'), icon: Icon(currencyIcon)),
+      Tab(text: tr('Equipment'), icon: Icon(Icons.construction)),
+      Tab(text: tr('Inspections'), icon: Icon(Icons.fact_check)),
+      Tab(text: tr('Documents'), icon: Icon(Icons.folder)),
+      Tab(text: tr('Workers'), icon: Icon(Icons.badge)),
+      Tab(text: tr('Estimation'), icon: Icon(Icons.calculate)),
+    ];
+    final allViews = <Widget>[
+      TasksTab(project: widget.project),
+      _DprTab(project: widget.project),
+      _IssuesTab(project: widget.project),
+      ProjectChatView(projectId: widget.project.id),
+      Builder(
+        builder: (context) {
+          final userId = ref.watch(sessionProvider).user?.id ?? '';
+          return ProcurementView(
+            projectId: widget.project.id,
+            companyId: widget.project.companyId,
+            userId: userId,
+          );
+        },
+      ),
+      Builder(
+        builder: (context) {
+          final userId = ref.watch(sessionProvider).user?.id ?? '';
+          return LabourView(
+            projectId: widget.project.id,
+            companyId: widget.project.companyId,
+            userId: userId,
+          );
+        },
+      ),
+      Builder(
+        builder: (context) => MoneyView(
+          project: widget.project,
+          projectId: widget.project.id,
+          userId: ref.watch(sessionProvider).user?.id ?? '',
+        ),
+      ),
+      Builder(
+        builder: (context) {
+          final userId = ref.watch(sessionProvider).user?.id ?? '';
+          return EquipmentView(projectId: widget.project.id, userId: userId);
+        },
+      ),
+      Builder(
+        builder: (context) {
+          final userId = ref.watch(sessionProvider).user?.id ?? '';
+          return InspectionsView(projectId: widget.project.id, userId: userId);
+        },
+      ),
+      Builder(
+        builder: (context) {
+          final userId = ref.watch(sessionProvider).user?.id ?? '';
+          return DocumentsView(projectId: widget.project.id, userId: userId);
+        },
+      ),
+      Builder(
+        builder: (context) {
+          final userId = ref.watch(sessionProvider).user?.id ?? '';
+          return WorkersView(projectId: widget.project.id, userId: userId);
+        },
+      ),
+      Builder(
+        builder: (context) {
+          final userId = ref.watch(sessionProvider).user?.id ?? '';
+          return EstimationView(projectId: widget.project.id, userId: userId);
+        },
+      ),
+    ];
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.project.name),
@@ -432,20 +528,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> with 
               indicatorWeight: 3,
               indicatorSize: TabBarIndicatorSize.tab,
               dividerColor: Colors.transparent,
-              tabs: [
-                Tab(text: tr('Tasks'), icon: Icon(Icons.checklist)),
-                Tab(text: tr('DPR'), icon: Icon(Icons.edit_note)),
-                Tab(text: tr('Issues'), icon: Icon(Icons.report_problem)),
-                Tab(text: tr('Chat'), icon: Icon(Icons.forum)),
-                Tab(text: tr('Procure'), icon: Icon(Icons.shopping_cart)),
-                Tab(text: tr('Labour'), icon: Icon(Icons.people)),
-                Tab(text: tr('Money'), icon: Icon(currencyIcon)),
-                Tab(text: tr('Equipment'), icon: Icon(Icons.construction)),
-                Tab(text: tr('Inspections'), icon: Icon(Icons.fact_check)),
-                Tab(text: tr('Documents'), icon: Icon(Icons.folder)),
-                Tab(text: tr('Workers'), icon: Icon(Icons.badge)),
-                Tab(text: tr('Estimation'), icon: Icon(Icons.calculate)),
-              ],
+              tabs: [for (final i in visible) allTabs[i]],
             ),
           ),
         ),
@@ -457,69 +540,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> with 
           Expanded(
             child: TabBarView(
               controller: _tabs,
-              children: [
-                TasksTab(project: widget.project),
-                _DprTab(project: widget.project),
-                _IssuesTab(project: widget.project),
-                ProjectChatView(projectId: widget.project.id),
-                Builder(
-                  builder: (context) {
-                    final userId = ref.watch(sessionProvider).user?.id ?? '';
-                    return ProcurementView(
-                      projectId: widget.project.id,
-                      companyId: widget.project.companyId,
-                      userId: userId,
-                    );
-                  },
-                ),
-                Builder(
-                  builder: (context) {
-                    final userId = ref.watch(sessionProvider).user?.id ?? '';
-                    return LabourView(
-                      projectId: widget.project.id,
-                      companyId: widget.project.companyId,
-                      userId: userId,
-                    );
-                  },
-                ),
-                Builder(
-                  builder: (context) => MoneyView(
-                    project: widget.project,
-                    projectId: widget.project.id,
-                    userId: ref.watch(sessionProvider).user?.id ?? '',
-                  ),
-                ),
-                Builder(
-                  builder: (context) {
-                    final userId = ref.watch(sessionProvider).user?.id ?? '';
-                    return EquipmentView(projectId: widget.project.id, userId: userId);
-                  },
-                ),
-                Builder(
-                  builder: (context) {
-                    final userId = ref.watch(sessionProvider).user?.id ?? '';
-                    return InspectionsView(projectId: widget.project.id, userId: userId);
-                  },
-                ),
-                Builder(
-                  builder: (context) {
-                    final userId = ref.watch(sessionProvider).user?.id ?? '';
-                    return DocumentsView(projectId: widget.project.id, userId: userId);
-                  },
-                ),
-                Builder(
-                  builder: (context) {
-                    final userId = ref.watch(sessionProvider).user?.id ?? '';
-                    return WorkersView(projectId: widget.project.id, userId: userId);
-                  },
-                ),
-                Builder(
-                  builder: (context) {
-                    final userId = ref.watch(sessionProvider).user?.id ?? '';
-                    return EstimationView(projectId: widget.project.id, userId: userId);
-                  },
-                ),
-              ],
+              children: [for (final i in visible) allViews[i]],
             ),
           ),
         ],

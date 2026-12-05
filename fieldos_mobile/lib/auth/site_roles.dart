@@ -154,3 +154,26 @@ Future<Set<String>> visibleSiteIds(AppDatabase db, String companyId,
       if (!hidden.contains(id) || (teams[id] ?? const []).any((m) => me.contains(m.userId))) id,
   };
 }
+
+/// The tabs of the project screen, in a fixed order: 0 Tasks, 1 DPR, 2 Issues,
+/// 3 Chat, 4 Procure, 5 Labour, 6 Money, 7 Equipment, 8 Inspections,
+/// 9 Documents, 10 Workers, 11 Estimation. Everything else (deep links, the
+/// tour, search) names a tab by this number.
+const projectTabCount = 12;
+
+/// Which of those tabs a person sees on a site. Owners, managers, site
+/// engineers and accounts see all of them. The others see only what their job
+/// needs, so a gate guard isn't shown Money. The server's rules still decide
+/// what data comes back; this only keeps the screen honest. While the person's
+/// role is not known yet ([access] null) every tab shows.
+List<int> projectTabsFor(SiteAccessFor? access) {
+  const all = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  if (access == null) return all;
+  return switch (access.siteRole) {
+    SiteRole.storekeeper => const [0, 2, 3, 4, 7, 9],
+    SiteRole.security => const [2, 3, 10],
+    SiteRole.qualityOfficer => const [0, 2, 3, 8, 9],
+    SiteRole.viewer => const [0, 1, 2, 3, 7, 8, 9],
+    _ => all,
+  };
+}
