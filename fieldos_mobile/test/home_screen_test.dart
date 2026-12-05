@@ -7,6 +7,7 @@ import 'package:supabase/supabase.dart';
 
 import 'package:fieldos_mobile/core/theme.dart';
 import 'package:fieldos_mobile/data/app_database.dart';
+import 'package:fieldos_mobile/features/feedback/whats_new.dart';
 import 'package:fieldos_mobile/features/home/home_screen.dart';
 import 'package:fieldos_mobile/features/project/project_detail_screen.dart';
 import 'package:fieldos_mobile/features/project/new_project_sheet.dart';
@@ -16,6 +17,8 @@ import 'package:fieldos_mobile/sync/cloud_sync_providers.dart';
 void main() {
   Future<(ProviderContainer, AppDatabase, String)> setUpCompany(WidgetTester tester) async {
     final db = AppDatabase.memory();
+    // The What's new sheet has its own test; keep it off the home screen here.
+    await db.settingsDao.set(whatsNewSeenKey, '$latestNotesId');
     final container = ProviderContainer(overrides: [
       appDatabaseProvider.overrideWithValue(db),
       // A cloud client that never starts its refresh timer, for screens
@@ -62,6 +65,28 @@ void main() {
     expect(find.text('Start your first project'), findsOneWidget);
     expect(find.text('Sri Sai Constructions'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets("an existing user sees What's new once, and a new install never does", (tester) async {
+    final (container, db, companyId) = await setUpCompany(tester);
+    await tester.runAsync(() async {
+      await db.settingsDao.remove(whatsNewSeenKey);
+      await db.projectDao.create(ProjectsCompanion.insert(id: 'Tower B', companyId: companyId, name: 'Tower B'));
+    });
+    await pumpApp(tester, container, const HomeScreen(), size: const Size(412, 2000));
+    expect(find.byKey(const Key('whats-new-ok')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('whats-new-ok')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('whats-new-ok')), findsNothing);
+    expect(await tester.runAsync(() => db.settingsDao.get(whatsNewSeenKey)), '$latestNotesId');
+  });
+
+  testWidgets('a new install with no projects is marked seen without the sheet', (tester) async {
+    final (container, db, _) = await setUpCompany(tester);
+    await tester.runAsync(() => db.settingsDao.remove(whatsNewSeenKey));
+    await pumpApp(tester, container, const HomeScreen(), size: const Size(320, 568));
+    expect(find.byKey(const Key('whats-new-ok')), findsNothing);
+    expect(await tester.runAsync(() => db.settingsDao.get(whatsNewSeenKey)), '$latestNotesId');
   });
 
   testWidgets('projects list running sites first, with their stage and no blank client line', (tester) async {

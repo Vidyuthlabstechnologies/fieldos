@@ -19,6 +19,7 @@ import 'package:fieldos_mobile/data/app_database.dart';
 import 'package:fieldos_mobile/features/close/week_close_screen.dart' show closeNamesProvider;
 import 'package:fieldos_mobile/features/commercial/commercial_widgets.dart' show askText;
 import 'package:fieldos_mobile/features/daily/day_close.dart';
+import 'package:fieldos_mobile/features/feedback/rating_prompt.dart';
 import 'package:fieldos_mobile/features/daily/day_close_data.dart';
 import 'package:fieldos_mobile/features/daily/day_close_widgets.dart';
 import 'package:fieldos_mobile/features/project/project_detail_screen.dart';
@@ -297,6 +298,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               : tr('Sent. Now share it on WhatsApp.'));
       final records = await ref.read(siteRecordsProvider(widget.project.id).future);
       if (mounted) await _share(records.day(_day), marks, records);
+      if (mounted) await countSentReportAndMaybeAsk(context, ref.read(appDatabaseProvider));
     } catch (e, st) {
       if (mounted) showSnack(context, friendlyError(e, st), error: true);
     } finally {

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:fieldos_mobile/features/feedback/whats_new.dart';
 import 'package:fieldos_mobile/core/theme.dart';
 import 'package:fieldos_mobile/data/app_database.dart';
 import 'package:fieldos_mobile/features/assistant/assistant_screen.dart';
@@ -42,6 +43,7 @@ void main() {
   Future<(ProviderContainer, AppDatabase, String)> setUp(WidgetTester tester, AiBackend ai,
       {bool aiConsent = true}) async {
     final db = AppDatabase.memory();
+    await db.settingsDao.set(whatsNewSeenKey, '$latestNotesId'); // keep the What's new sheet off Home
     final container = ProviderContainer(overrides: [
       appDatabaseProvider.overrideWithValue(db),
       aiBackendProvider.overrideWithValue(ai),

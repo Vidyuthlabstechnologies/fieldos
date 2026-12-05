@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase/supabase.dart';
 
+import 'package:fieldos_mobile/features/feedback/whats_new.dart';
 import 'package:fieldos_mobile/app.dart';
 import 'package:fieldos_mobile/auth/google_auth.dart';
 import 'package:fieldos_mobile/core/market.dart';
@@ -56,6 +57,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final db = AppDatabase.memory();
+    await db.settingsDao.set(whatsNewSeenKey, '$latestNotesId'); // keep the What's new sheet off Home
     final container = ProviderContainer(overrides: [appDatabaseProvider.overrideWithValue(db), _quietCloud(), ...overrides]);
     addTearDown(() async {
       container.dispose();
@@ -142,6 +144,7 @@ void main() {
   group('Get your first site running', () {
     test('ticks itself off from what is on the phone; the sample site never counts', () async {
       final db = AppDatabase.memory();
+      await db.settingsDao.set(whatsNewSeenKey, '$latestNotesId'); // keep the What's new sheet off Home
       addTearDown(db.close);
       final company = await db.companyDao.create('Sri Sai');
       Future<GetStartedProgress> load({bool cloud = true}) async => loadGetStarted(db,
@@ -257,6 +260,7 @@ void main() {
     Future<void> pumpTrial(WidgetTester tester, SubscriptionState live) async {
       final now = DateTime(2026, 11, 21, 10);
       final db = AppDatabase.memory();
+      await db.settingsDao.set(whatsNewSeenKey, '$latestNotesId'); // keep the What's new sheet off Home
       final billing = FakeBilling(db, offers: const [])..live = live;
       final container = ProviderContainer(overrides: [
         appDatabaseProvider.overrideWithValue(db),
