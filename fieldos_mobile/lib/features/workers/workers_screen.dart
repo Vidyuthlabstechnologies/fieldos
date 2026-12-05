@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:uuid/uuid.dart';
 
+import 'package:fieldos_mobile/features/labour/minimum_wage.dart';
 import 'package:fieldos_mobile/features/workers/worker_calendar.dart';
 import 'package:fieldos_mobile/features/workers/worker_permits.dart';
 import 'package:fieldos_mobile/features/workers/worker_permits_screen.dart';
@@ -236,6 +237,7 @@ class _WorkersViewState extends ConsumerState<WorkersView> {
     final phone = TextEditingController();
     final dailyWage = TextEditingController();
     final showWage = await ref.read(siteFinanceProvider(widget.projectId).future);
+    final minWage = await ref.read(minimumWageForProjectProvider(widget.projectId).future);
     if (!context.mounted) return;
     var adult = !isIndia;
     final ok = await showDialog<bool>(
@@ -253,8 +255,14 @@ class _WorkersViewState extends ConsumerState<WorkersView> {
                 if (showWage)
                   TextField(
                     controller: dailyWage,
-                    decoration: InputDecoration(labelText: tr('Daily wage')),
+                    decoration: InputDecoration(
+                      labelText: tr('Daily wage'),
+                      errorText: belowMinimumWage(parseTypedNumber(dailyWage.text), minWage)
+                          ? trf('Below the minimum wage of {amount} a day that you set.', {'amount': rupees(minWage!)})
+                          : null,
+                    ),
                     keyboardType: TextInputType.number,
+                    onChanged: (_) => setLocal(() {}),
                   ),
                 if (isIndia) WorkerAgeCheck(value: adult, onChanged: (v) => setLocal(() => adult = v)),
               ],
@@ -291,6 +299,7 @@ class _WorkerTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final permits = permitKinds.isEmpty ? null : ref.watch(workerPermitsProvider(projectId)).value;
     final permitState = permits == null ? null : workerPermitStatus(permits, worker.id, DateTime.now());
+    final minWage = ref.watch(minimumWageForProjectProvider(projectId)).value;
     return Card(
       child: ListTile(
         onTap: () => openWorkerCalendar(context, worker),
@@ -303,6 +312,12 @@ class _WorkerTile extends ConsumerWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (belowMinimumWage(worker.dailyWage, minWage) && (ref.watch(siteFinanceProvider(projectId)).value ?? false))
+              Tooltip(
+                key: const Key('below-minimum-wage'),
+                message: trf('Below the minimum wage of {amount} a day that you set.', {'amount': rupees(minWage!)}),
+                child: Icon(Icons.warning_amber, color: toneColor(context, PillTone.warn)),
+              ),
             if (permitState == PermitStatus.expired)
               Tooltip(message: tr('A permit or card has expired'),
                   child: Icon(Icons.error_outline, color: toneColor(context, PillTone.danger)))
@@ -344,6 +359,14 @@ class _WorkerTile extends ConsumerWidget {
 /// personal data than the purpose needs), so the person adding the worker
 /// confirms it. The privacy policy already tells companies not to record
 /// anyone under 18.
+/// The company's own minimum daily wage for the site's company (India), or
+/// null when none is set. Read fresh each time the Workers tab opens.
+final minimumWageForProjectProvider = FutureProvider.autoDispose.family<double?, String>((ref, projectId) async {
+  final db = ref.read(appDatabaseProvider);
+  final p = await db.projectDao.byId(projectId);
+  return p == null ? null : loadMinimumDailyWage(db, p.companyId);
+});
+
 class WorkerAgeCheck extends StatelessWidget {
   const WorkerAgeCheck({super.key, required this.value, required this.onChanged, this.many = false});
   final bool value;

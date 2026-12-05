@@ -86,7 +86,45 @@ void main() {
       expect(d.net, 8932);
     });
 
-    test('professional tax slabs, and none outside Telangana and Andhra Pradesh', () {
+    test('professional tax: Karnataka, Maharashtra, West Bengal and Gujarat follow their own schedules', () {
+      // Karnataka: from Rs 25,000, Rs 200 and Rs 300 in February.
+      expect(professionalTax('KA', 24999), 0);
+      expect(professionalTax('KA', 25000), 200);
+      expect(professionalTax('KA', 25000, month: 2), 300);
+      // Maharashtra, men.
+      expect(professionalTax('MH', 7500), 0);
+      expect(professionalTax('MH', 7501), 175);
+      expect(professionalTax('MH', 10000, month: 2), 175);
+      expect(professionalTax('MH', 10001), 200);
+      expect(professionalTax('MH', 10001, month: 2), 300);
+      // Maharashtra, women: nothing up to Rs 25,000.
+      expect(professionalTax('MHW', 25000), 0);
+      expect(professionalTax('MHW', 25001), 200);
+      expect(professionalTax('MHW', 25001, month: 2), 300);
+      // West Bengal.
+      expect(professionalTax('WB', 10000), 0);
+      expect(professionalTax('WB', 10001), 110);
+      expect(professionalTax('WB', 15001), 130);
+      expect(professionalTax('WB', 25001), 150);
+      expect(professionalTax('WB', 40001), 200);
+      // Gujarat.
+      expect(professionalTax('GJ', 12000), 0);
+      expect(professionalTax('GJ', 12001), 200);
+      // February only moves the states that have a February amount.
+      expect(professionalTax('TS', 30000, month: 2), 200);
+      expect(professionalTax('GJ', 30000, month: 2), 200);
+      // Every state a salary can be set to has a label, and a year stays at or under Rs 2,500.
+      expect(ptStates.every(ptStateLabels.containsKey), isTrue);
+      for (final st in ['KA', 'MH', 'MHW', 'WB', 'GJ', 'TS']) {
+        var year = 0.0;
+        for (var m = 1; m <= 12; m++) {
+          year += professionalTax(st, 90000, month: m);
+        }
+        expect(year, lessThanOrEqualTo(2500), reason: st);
+      }
+    });
+
+    test('professional tax slabs, and none outside the states built', () {
       expect(professionalTax('TS', 15000), 0);
       expect(professionalTax('TS', 15001), 150);
       expect(professionalTax('AP', 20000), 150);
@@ -221,7 +259,7 @@ void main() {
     test('a salary needs a name and a basic pay', () async {
       await expectLater(dao.addStaff(companyId: company.id, name: ' ', basic: 9000), throwsArgumentError);
       await expectLater(dao.addStaff(companyId: company.id, name: 'X', basic: 0), throwsArgumentError);
-      await expectLater(dao.addStaff(companyId: company.id, name: 'X', basic: 1, ptState: 'KA'), throwsArgumentError);
+      await expectLater(dao.addStaff(companyId: company.id, name: 'X', basic: 1, ptState: 'TN'), throwsArgumentError);
     });
   });
 }

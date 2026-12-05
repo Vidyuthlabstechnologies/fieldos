@@ -40,8 +40,17 @@ const esiWageLimit = 21000.0;
 const esiEmployeeRate = 0.0075;
 const esiEmployerRate = 0.0325;
 
-const ptStates = ['TS', 'AP', 'none'];
-const ptStateLabels = {'TS': 'Telangana', 'AP': 'Andhra Pradesh', 'none': 'No professional tax'};
+const ptStates = ['TS', 'AP', 'KA', 'MH', 'MHW', 'WB', 'GJ', 'none'];
+const ptStateLabels = {
+  'TS': 'Telangana',
+  'AP': 'Andhra Pradesh',
+  'KA': 'Karnataka',
+  'MH': 'Maharashtra (men)',
+  'MHW': 'Maharashtra (women)',
+  'WB': 'West Bengal',
+  'GJ': 'Gujarat',
+  'none': 'No professional tax',
+};
 
 Map<String, String> get payModes => {'bank': 'Bank transfer', 'upi': market.instantPaymentName, 'cash': 'Cash', 'cheque': 'Cheque'};
 
@@ -59,11 +68,49 @@ String shiftMonth(String key, int by) {
   return monthKey(DateTime(s.year, s.month + by));
 }
 
-double professionalTax(String state, double grossEarned) {
-  if (state != 'TS' && state != 'AP') return 0;
-  if (grossEarned <= 15000) return 0;
-  if (grossEarned <= 20000) return 150;
-  return 200;
+/// Professional tax for one month, by the state's own schedule (monthly
+/// deduction states only; Tamil Nadu and Kerala collect half-yearly and are
+/// not built). The slabs are read from the state's notified schedule:
+/// - Telangana, Andhra Pradesh: up to Rs 15,000 nil, up to Rs 20,000 Rs 150,
+///   above Rs 200.
+/// - Karnataka (Amendment Act 2025, from 1 April 2025): Rs 25,000 and above
+///   Rs 200, Rs 300 in February; below that nil.
+/// - Maharashtra (Profession Tax Act 1975, Schedule I): men up to Rs 7,500
+///   nil, up to Rs 10,000 Rs 175, above Rs 200 and Rs 300 in February;
+///   women nil up to Rs 25,000, then the same Rs 200 and Rs 300. The staff
+///   record has no gender, so the owner picks the men's or women's row.
+/// - West Bengal (schedule from 1 April 2014, nil band to Rs 10,000 since
+///   1 August 2016): above Rs 10,000 Rs 110, above Rs 15,000 Rs 130, above
+///   Rs 25,000 Rs 150, above Rs 40,000 Rs 200.
+/// - Gujarat (from 1 April 2022): above Rs 12,000 Rs 200, else nil.
+/// [month] is 1 to 12 (February is 2); without it the ordinary month applies.
+double professionalTax(String state, double grossEarned, {int? month}) {
+  final feb = month == 2;
+  final g = grossEarned;
+  switch (state) {
+    case 'TS':
+    case 'AP':
+      if (g <= 15000) return 0;
+      return g <= 20000 ? 150 : 200;
+    case 'KA':
+      if (g < 25000) return 0;
+      return feb ? 300 : 200;
+    case 'MH':
+      if (g <= 7500) return 0;
+      if (g <= 10000) return 175;
+      return feb ? 300 : 200;
+    case 'MHW':
+      if (g <= 25000) return 0;
+      return feb ? 300 : 200;
+    case 'WB':
+      if (g <= 10000) return 0;
+      if (g <= 15000) return 110;
+      if (g <= 25000) return 130;
+      return g <= 40000 ? 150 : 200;
+    case 'GJ':
+      return g > 12000 ? 200 : 0;
+  }
+  return 0;
 }
 
 double fullMonthGross(StaffMember s) => s.basic + s.hra + s.otherAllowance;
@@ -124,6 +171,7 @@ PayCalc computePay(
   double advanceWanted = 0,
   double advanceOwed = 0,
   double otherDeduction = 0,
+  int? month,
 }) {
   if (days < 28 || days > 31) throw ArgumentError('A month has 28 to 31 days.');
   final pd = paidDays.clamp(0, days).toDouble();
@@ -149,7 +197,7 @@ PayCalc computePay(
     final esiOn = s.esi && fullMonthGross(s) <= esiWageLimit && gross > 0;
     esiEmp = esiOn ? (gross * esiEmployeeRate).ceilToDouble() : 0.0;
     esiEr = esiOn ? (gross * esiEmployerRate).ceilToDouble() : 0.0;
-    pt = professionalTax(s.ptState, gross);
+    pt = professionalTax(s.ptState, gross, month: month);
   }
   final otherDed = math.max(0.0, otherDeduction).roundToDouble();
 

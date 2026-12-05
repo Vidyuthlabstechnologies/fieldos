@@ -17,6 +17,13 @@ const Map<String, String> complianceHi = {
   'Client address': 'क्लाइंट का पता',
   'Add the client\'s address. A tax invoice must show it for a GST-registered client, or when the value is 50,000 or more.':
       'क्लाइंट का पता डालें। GST-पंजीकृत क्लाइंट के लिए, या 50,000 या उससे ज़्यादा की राशि पर, टैक्स इनवॉइस में पता होना ज़रूरी है।',
+  'Minimum daily wage':
+      'न्यूनतम दैनिक मज़दूरी',
+  'Your state\'s minimum wage for building work, from its labour department. FieldOS warns when a worker\'s daily wage is lower. Leave it empty to turn this off.':
+      'आपके राज्य की निर्माण कार्य की न्यूनतम मज़दूरी, श्रम विभाग से। किसी मज़दूर की दैनिक मज़दूरी इससे कम हो तो FieldOS चेतावनी देता है। बंद करने के लिए खाली छोड़ें।',
+  'Below the minimum wage of {amount} a day that you set.':
+      'आपकी तय की हुई न्यूनतम मज़दूरी {amount} प्रतिदिन से कम।',
+  'State where the work is': 'काम किस राज्य में है',
 };
 
 const Map<String, String> complianceTe = {
@@ -32,6 +39,13 @@ const Map<String, String> complianceTe = {
   'Client address': 'క్లయింట్ చిరునామా',
   'Add the client\'s address. A tax invoice must show it for a GST-registered client, or when the value is 50,000 or more.':
       'క్లయింట్ చిరునామా చేర్చండి. GST నమోదైన క్లయింట్‌కు, లేదా విలువ 50,000 లేదా అంతకంటే ఎక్కువ ఉన్నప్పుడు, టాక్స్ ఇన్వాయిస్‌లో అది ఉండాలి.',
+  'Minimum daily wage':
+      'కనీస రోజువారీ వేతనం',
+  'Your state\'s minimum wage for building work, from its labour department. FieldOS warns when a worker\'s daily wage is lower. Leave it empty to turn this off.':
+      'మీ రాష్ట్రంలో నిర్మాణ పనులకు కనీస వేతనం, కార్మిక శాఖ ప్రకారం. కార్మికుడి రోజువారీ వేతనం దీని కంటే తక్కువైతే FieldOS హెచ్చరిస్తుంది. ఆపివేయడానికి ఖాళీగా వదలండి.',
+  'Below the minimum wage of {amount} a day that you set.':
+      'మీరు పెట్టిన కనీస వేతనం రోజుకు {amount} కంటే తక్కువ.',
+  'State where the work is': 'పని ఏ రాష్ట్రంలో ఉంది',
 };
 
 const Map<String, String> complianceTa = {
@@ -48,6 +62,13 @@ const Map<String, String> complianceTa = {
   'Client address': 'வாடிக்கையாளர் முகவரி',
   'Add the client\'s address. A tax invoice must show it for a GST-registered client, or when the value is 50,000 or more.':
       'வாடிக்கையாளர் முகவரியைச் சேர்க்கவும். GST பதிவு பெற்ற வாடிக்கையாளருக்கு, அல்லது மதிப்பு 50,000 அல்லது அதற்கு மேல் இருந்தால், வரி விலைப்பட்டியலில் அது இருக்க வேண்டும்.',
+  'Minimum daily wage':
+      'குறைந்தபட்ச தினசரி ஊதியம்',
+  'Your state\'s minimum wage for building work, from its labour department. FieldOS warns when a worker\'s daily wage is lower. Leave it empty to turn this off.':
+      'உங்கள் மாநிலத்தில் கட்டுமான வேலைக்கான குறைந்தபட்ச ஊதியம், தொழிலாளர் துறையின்படி. ஒரு தொழிலாளரின் தினசரி ஊதியம் இதைவிடக் குறைவாக இருந்தால் FieldOS எச்சரிக்கும். நிறுத்த காலியாக விடவும்.',
+  'Below the minimum wage of {amount} a day that you set.':
+      'நீங்கள் அமைத்த குறைந்தபட்ச ஊதியம் நாளொன்றுக்கு {amount}-ஐ விடக் குறைவு.',
+  'State where the work is': 'வேலை எந்த மாநிலத்தில் உள்ளது',
 };
 
 const Map<String, String> complianceKn = {
@@ -63,6 +84,13 @@ const Map<String, String> complianceKn = {
   'Client address': 'ಗ್ರಾಹಕರ ವಿಳಾಸ',
   'Add the client\'s address. A tax invoice must show it for a GST-registered client, or when the value is 50,000 or more.':
       'ಗ್ರಾಹಕರ ವಿಳಾಸ ಸೇರಿಸಿ. GST ನೋಂದಾಯಿತ ಗ್ರಾಹಕರಿಗೆ, ಅಥವಾ ಮೊತ್ತ 50,000 ಅಥವಾ ಹೆಚ್ಚಿದ್ದಾಗ, ತೆರಿಗೆ ಇನ್‌ವಾಯ್ಸ್‌ನಲ್ಲಿ ಅದು ಇರಬೇಕು.',
+  'Minimum daily wage':
+      'ಕನಿಷ್ಠ ದೈನಂದಿನ ಕೂಲಿ',
+  'Your state\'s minimum wage for building work, from its labour department. FieldOS warns when a worker\'s daily wage is lower. Leave it empty to turn this off.':
+      'ನಿಮ್ಮ ರಾಜ್ಯದ ಕಟ್ಟಡ ಕೆಲಸದ ಕನಿಷ್ಠ ಕೂಲಿ, ಕಾರ್ಮಿಕ ಇಲಾಖೆಯ ಪ್ರಕಾರ. ಕಾರ್ಮಿಕರ ದೈನಂದಿನ ಕೂಲಿ ಇದಕ್ಕಿಂತ ಕಡಿಮೆಯಿದ್ದರೆ FieldOS ಎಚ್ಚರಿಸುತ್ತದೆ. ಆಫ್ ಮಾಡಲು ಖಾಲಿ ಬಿಡಿ.',
+  'Below the minimum wage of {amount} a day that you set.':
+      'ನೀವು ಹೊಂದಿಸಿದ ಕನಿಷ್ಠ ಕೂಲಿ ದಿನಕ್ಕೆ {amount} ಕ್ಕಿಂತ ಕಡಿಮೆ.',
+  'State where the work is': 'ಕೆಲಸ ಯಾವ ರಾಜ್ಯದಲ್ಲಿದೆ',
 };
 
 const Map<String, String> complianceMr = {
@@ -78,6 +106,13 @@ const Map<String, String> complianceMr = {
   'Client address': 'ग्राहकाचा पत्ता',
   'Add the client\'s address. A tax invoice must show it for a GST-registered client, or when the value is 50,000 or more.':
       'ग्राहकाचा पत्ता टाका. GST-नोंदणीकृत ग्राहकासाठी, किंवा रक्कम 50,000 किंवा त्याहून जास्त असल्यास, टॅक्स इनव्हॉइसवर तो असणे आवश्यक आहे.',
+  'Minimum daily wage':
+      'किमान दैनिक मजुरी',
+  'Your state\'s minimum wage for building work, from its labour department. FieldOS warns when a worker\'s daily wage is lower. Leave it empty to turn this off.':
+      'तुमच्या राज्यातील बांधकामाची किमान मजुरी, कामगार विभागाकडून. कामगाराची दैनिक मजुरी यापेक्षा कमी असेल तर FieldOS इशारा देते. बंद करण्यासाठी रिकामे ठेवा.',
+  'Below the minimum wage of {amount} a day that you set.':
+      'तुम्ही ठरवलेल्या किमान मजुरीपेक्षा, दिवसाला {amount}, कमी.',
+  'State where the work is': 'काम कोणत्या राज्यात आहे',
 };
 
 // The other markets' languages (the US, Malaysia, UAE and UK apps).
@@ -101,6 +136,13 @@ const Map<String, String> complianceEs = {
       'Dirección del cliente',
   'Add the client\'s address. A tax invoice must show it for a GST-registered client, or when the value is 50,000 or more.':
       'Añada la dirección del cliente. Una factura con impuestos debe mostrarla para un cliente registrado, o cuando el valor es de 50,000 o más.',
+  'Minimum daily wage':
+      'Salario mínimo diario',
+  'Your state\'s minimum wage for building work, from its labour department. FieldOS warns when a worker\'s daily wage is lower. Leave it empty to turn this off.':
+      'El salario mínimo de su estado para obras, según su departamento de trabajo. FieldOS avisa cuando el salario diario de un trabajador es menor. Déjelo vacío para desactivarlo.',
+  'Below the minimum wage of {amount} a day that you set.':
+      'Por debajo del salario mínimo de {amount} al día que usted fijó.',
+  'State where the work is': 'Estado donde está la obra',
 };
 
 const Map<String, String> complianceMs = {
@@ -122,6 +164,13 @@ const Map<String, String> complianceMs = {
       'Alamat pelanggan',
   'Add the client\'s address. A tax invoice must show it for a GST-registered client, or when the value is 50,000 or more.':
       'Tambah alamat pelanggan. Invois cukai mesti menunjukkannya untuk pelanggan berdaftar, atau apabila nilainya 50,000 atau lebih.',
+  'Minimum daily wage':
+      'Upah harian minimum',
+  'Your state\'s minimum wage for building work, from its labour department. FieldOS warns when a worker\'s daily wage is lower. Leave it empty to turn this off.':
+      'Upah minimum negeri anda untuk kerja pembinaan, daripada jabatan buruh. FieldOS memberi amaran apabila upah harian pekerja lebih rendah. Biarkan kosong untuk mematikannya.',
+  'Below the minimum wage of {amount} a day that you set.':
+      'Di bawah upah minimum {amount} sehari yang anda tetapkan.',
+  'State where the work is': 'Negeri tempat kerja dijalankan',
 };
 
 const Map<String, String> complianceZh = {
@@ -143,6 +192,13 @@ const Map<String, String> complianceZh = {
       '客户地址',
   'Add the client\'s address. A tax invoice must show it for a GST-registered client, or when the value is 50,000 or more.':
       '请填写客户地址。开给已登记客户的税务发票，或金额达到50,000或以上时，必须显示地址。',
+  'Minimum daily wage':
+      '每日最低工资',
+  'Your state\'s minimum wage for building work, from its labour department. FieldOS warns when a worker\'s daily wage is lower. Leave it empty to turn this off.':
+      '您所在邦的建筑工作最低工资，以劳工部门公布为准。工人日工资低于此数时，FieldOS 会提醒。留空则关闭。',
+  'Below the minimum wage of {amount} a day that you set.':
+      '低于您设定的每日最低工资 {amount}。',
+  'State where the work is': '工程所在的邦',
 };
 
 const Map<String, String> complianceAr = {
@@ -164,6 +220,13 @@ const Map<String, String> complianceAr = {
       'عنوان العميل',
   'Add the client\'s address. A tax invoice must show it for a GST-registered client, or when the value is 50,000 or more.':
       'أضف عنوان العميل. يجب أن تُظهره الفاتورة الضريبية لعميل مسجل، أو عندما تكون القيمة 50,000 أو أكثر.',
+  'Minimum daily wage':
+      'الحد الأدنى للأجر اليومي',
+  'Your state\'s minimum wage for building work, from its labour department. FieldOS warns when a worker\'s daily wage is lower. Leave it empty to turn this off.':
+      'الحد الأدنى للأجر في ولايتك لأعمال البناء، حسب إدارة العمل. ينبّه FieldOS عندما يقل أجر العامل اليومي عنه. اتركه فارغًا لإيقاف ذلك.',
+  'Below the minimum wage of {amount} a day that you set.':
+      'أقل من الحد الأدنى للأجر الذي حددته: {amount} في اليوم.',
+  'State where the work is': 'الولاية التي يقع فيها العمل',
 };
 
 const Map<String, String> complianceUr = {
@@ -185,6 +248,13 @@ const Map<String, String> complianceUr = {
       'کلائنٹ کا پتہ',
   'Add the client\'s address. A tax invoice must show it for a GST-registered client, or when the value is 50,000 or more.':
       'کلائنٹ کا پتہ درج کریں۔ رجسٹرڈ کلائنٹ کے لیے، یا جب رقم 50,000 یا اس سے زیادہ ہو، ٹیکس انوائس پر پتہ ہونا ضروری ہے۔',
+  'Minimum daily wage':
+      'کم از کم یومیہ اجرت',
+  'Your state\'s minimum wage for building work, from its labour department. FieldOS warns when a worker\'s daily wage is lower. Leave it empty to turn this off.':
+      'آپ کی ریاست میں تعمیراتی کام کی کم از کم اجرت، محکمہ محنت کے مطابق۔ کسی مزدور کی یومیہ اجرت اس سے کم ہو تو FieldOS خبردار کرتا ہے۔ بند کرنے کے لیے خالی چھوڑیں۔',
+  'Below the minimum wage of {amount} a day that you set.':
+      'آپ کی مقرر کردہ کم از کم اجرت {amount} یومیہ سے کم۔',
+  'State where the work is': 'کام کس ریاست میں ہے',
 };
 
 const Map<String, String> complianceMl = {
@@ -206,6 +276,13 @@ const Map<String, String> complianceMl = {
       'ക്ലയന്റിന്റെ വിലാസം',
   'Add the client\'s address. A tax invoice must show it for a GST-registered client, or when the value is 50,000 or more.':
       'ക്ലയന്റിന്റെ വിലാസം ചേർക്കുക. രജിസ്റ്റർ ചെയ്ത ക്ലയന്റിന്, അല്ലെങ്കിൽ തുക 50,000 അല്ലെങ്കിൽ അതിൽ കൂടുതലാണെങ്കിൽ, ടാക്സ് ഇൻവോയ്സിൽ അത് കാണിക്കണം.',
+  'Minimum daily wage':
+      'കുറഞ്ഞ ദിവസക്കൂലി',
+  'Your state\'s minimum wage for building work, from its labour department. FieldOS warns when a worker\'s daily wage is lower. Leave it empty to turn this off.':
+      'നിങ്ങളുടെ സംസ്ഥാനത്തെ നിർമാണ ജോലിയുടെ കുറഞ്ഞ കൂലി, തൊഴിൽ വകുപ്പ് പ്രകാരം. തൊഴിലാളിയുടെ ദിവസക്കൂലി ഇതിലും കുറവാണെങ്കിൽ FieldOS മുന്നറിയിപ്പ് നൽകും. ഓഫ് ആക്കാൻ ഒഴിച്ചിടുക.',
+  'Below the minimum wage of {amount} a day that you set.':
+      'നിങ്ങൾ നിശ്ചയിച്ച കുറഞ്ഞ കൂലിയായ ദിവസം {amount}-ൽ കുറവ്.',
+  'State where the work is': 'ജോലി നടക്കുന്ന സംസ്ഥാനം',
 };
 
 const Map<String, String> compliancePl = {
@@ -227,6 +304,13 @@ const Map<String, String> compliancePl = {
       'Adres klienta',
   'Add the client\'s address. A tax invoice must show it for a GST-registered client, or when the value is 50,000 or more.':
       'Dodaj adres klienta. Faktura podatkowa musi go zawierać dla zarejestrowanego klienta lub gdy wartość wynosi 50,000 lub więcej.',
+  'Minimum daily wage':
+      'Minimalna dniówka',
+  'Your state\'s minimum wage for building work, from its labour department. FieldOS warns when a worker\'s daily wage is lower. Leave it empty to turn this off.':
+      'Płaca minimalna w Twoim stanie za prace budowlane, według urzędu pracy. FieldOS ostrzega, gdy dniówka pracownika jest niższa. Zostaw puste, aby wyłączyć.',
+  'Below the minimum wage of {amount} a day that you set.':
+      'Poniżej ustawionej przez Ciebie minimalnej dniówki {amount}.',
+  'State where the work is': 'Stan, w którym jest budowa',
 };
 
 const Map<String, String> complianceRo = {
@@ -248,4 +332,11 @@ const Map<String, String> complianceRo = {
       'Adresa clientului',
   'Add the client\'s address. A tax invoice must show it for a GST-registered client, or when the value is 50,000 or more.':
       'Adăugați adresa clientului. O factură fiscală trebuie să o arate pentru un client înregistrat sau când valoarea este de 50,000 sau mai mult.',
+  'Minimum daily wage':
+      'Salariul minim zilnic',
+  'Your state\'s minimum wage for building work, from its labour department. FieldOS warns when a worker\'s daily wage is lower. Leave it empty to turn this off.':
+      'Salariul minim din statul dvs. pentru lucrări de construcții, de la departamentul muncii. FieldOS avertizează când salariul zilnic al unui muncitor este mai mic. Lăsați gol pentru a dezactiva.',
+  'Below the minimum wage of {amount} a day that you set.':
+      'Sub salariul minim de {amount} pe zi stabilit de dvs.',
+  'State where the work is': 'Statul în care se află lucrarea',
 };

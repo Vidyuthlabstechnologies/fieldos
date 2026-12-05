@@ -407,6 +407,9 @@ class _NewBillScreenState extends ConsumerState<NewBillScreen> {
   bool _interState = !market.tax.splitsInsideState;
   bool _interStateTouched = false;
 
+  /// The site's GST state code (India): where building work is supplied.
+  String? _siteState;
+
   /// UK domestic reverse charge (CIS work for a VAT-registered contractor).
   bool _reverseCharge = false;
   bool _numberTouched = false;
@@ -419,6 +422,7 @@ class _NewBillScreenState extends ConsumerState<NewBillScreen> {
     super.initState();
     _lines.addAll(widget.initialLines);
     _clientGstin.addListener(_gstinChanged);
+    _siteState = widget.project.siteState;
   }
 
   @override
@@ -432,8 +436,15 @@ class _NewBillScreenState extends ConsumerState<NewBillScreen> {
   void _gstinChanged() {
     if (_interStateTouched || !isIndia) return;
     final ours = ref.read(billingProfileProvider(widget.project.companyId)).value?.gstin;
-    final inter = isInterState(ours, _clientGstin.text);
+    // The site's state decides it when it is known; else the client's GSTIN is the best guess.
+    final inter = siteIsInterState(ours, _siteState) ?? isInterState(ours, _clientGstin.text);
     if (inter != _interState) setState(() => _interState = inter);
+  }
+
+  Future<void> _setSiteState(String? code) async {
+    setState(() => _siteState = code);
+    await ref.read(appDatabaseProvider).projectDao.setSiteState(widget.project.id, code);
+    _gstinChanged();
   }
 
   double _pct(TextEditingController c) => (double.tryParse(westernDigits(c.text.trim())) ?? 0).clamp(0, 100).toDouble();
@@ -684,6 +695,8 @@ class _NewBillScreenState extends ConsumerState<NewBillScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The profile (our GSTIN) loads after the form opens; the site's state needs it.
+    ref.listen(billingProfileProvider(widget.project.companyId), (_, __) => _gstinChanged());
     final theme = Theme.of(context);
     final bills = ref.watch(billsProvider(widget.project.id)).value ?? const <ClientBill>[];
     final profile = ref.watch(billingProfileProvider(widget.project.companyId)).value ?? const BillingProfile();
@@ -793,6 +806,19 @@ class _NewBillScreenState extends ConsumerState<NewBillScreen> {
               if (typed != null) setState(() => _gstRate = typed);
             },
           ),
+          if (isIndia)
+            DropdownButtonFormField<String?>(
+              key: const Key('site-state'),
+              initialValue: _siteState,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: tr('State where the work is')),
+              items: [
+                DropdownMenuItem<String?>(value: null, child: Text(tr('Not set'))),
+                for (final e in gstStates.entries)
+                  if (e.key != '97') DropdownMenuItem<String?>(value: e.key, child: Text('${e.value} (${e.key})')),
+              ],
+              onChanged: _setSiteState,
+            ),
           if (isIndia) SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(tr('Client is in another state (IGST)')),

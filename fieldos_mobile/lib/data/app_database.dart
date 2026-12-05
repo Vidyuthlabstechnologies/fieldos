@@ -24,7 +24,7 @@ import 'package:fieldos_mobile/features/procurement/quote_compare.dart' show awa
 import 'package:fieldos_mobile/features/procurement/site_stock.dart' show buildSiteStock;
 import 'package:fieldos_mobile/features/warehouse/tools_rules.dart';
 import 'package:fieldos_mobile/features/warehouse/warehouse_rules.dart';
-import 'package:fieldos_mobile/features/money/billing_calc.dart' show BillLine, encodeLines;
+import 'package:fieldos_mobile/features/money/billing_calc.dart' show BillLine, encodeLines, gstStates;
 import 'package:fieldos_mobile/l10n/language.dart' show trf;
 import 'package:fieldos_mobile/data/backup.dart';
 import 'package:fieldos_mobile/data/pre_construction_dao.dart';
@@ -222,7 +222,7 @@ class AppDatabase extends _$AppDatabase {
             );
 
   @override
-  int get schemaVersion => 45;
+  int get schemaVersion => 46;
 
   // v3 shipped with no MigrationStrategy at all -- the default only creates
   // missing tables, never adds columns, so any additive change to an
@@ -484,6 +484,10 @@ class AppDatabase extends _$AppDatabase {
           if (from < 44) {
             // The client's address on bills (GST invoice rule 46).
             await _addColumnIfMissing(m, clientBills, clientBills.clientAddress);
+          }
+          if (from < 46) {
+            // The state a site is in, for the place of supply on bills.
+            await _addColumnIfMissing(m, projects, projects.siteState);
           }
           if (from < 45) {
             // Pre-construction approvals and the time spent chasing them.
@@ -856,6 +860,23 @@ class ProjectDao extends DatabaseAccessor<AppDatabase> with _$ProjectDaoMixin {
         locationLng: Value(lng),
         geofenceRadiusM: Value(radiusM),
       ));
+      final row = await (select(projects)..where((p) => p.id.equals(projectId))).getSingleOrNull();
+      if (row == null) return;
+      await db.syncOutboxDao.enqueue(
+        targetTable: 'projects',
+        recordId: row.id,
+        operation: 'update',
+        payloadJson: jsonEncode(projectToSupabaseJson(row)),
+      );
+    });
+  }
+
+  /// The state the site is in (its GST state code), or null to clear it.
+  /// Synced, so every phone prints the same place of supply.
+  Future<void> setSiteState(String projectId, String? gstCode) {
+    if (gstCode != null && !gstStates.containsKey(gstCode)) throw ArgumentError.value(gstCode, 'gstCode', 'not a GST state code');
+    return transaction(() async {
+      await (update(projects)..where((p) => p.id.equals(projectId))).write(ProjectsCompanion(siteState: Value(gstCode)));
       final row = await (select(projects)..where((p) => p.id.equals(projectId))).getSingleOrNull();
       if (row == null) return;
       await db.syncOutboxDao.enqueue(
@@ -4552,7 +4573,7 @@ class PayrollDao extends DatabaseAccessor<AppDatabase> with _$PayrollDaoMixin {
               ? (days - joined.day + 1).toDouble()
               : days.toDouble();
           final owed = advanceOwed(s.id, advances, lines);
-          final calc = computePay(s, days: days, paidDays: paidDays, advanceWanted: owed, advanceOwed: owed);
+          final calc = computePay(s, days: days, paidDays: paidDays, advanceWanted: owed, advanceOwed: owed, month: int.tryParse(month.substring(5, 7)));
           await _insertLine(s, month, calc, by);
           made++;
         }
@@ -4605,7 +4626,8 @@ class PayrollDao extends DatabaseAccessor<AppDatabase> with _$PayrollDaoMixin {
             paidDays: paidDays,
             advanceWanted: advanceRecovery,
             advanceOwed: owed,
-            otherDeduction: otherDeduction);
+            otherDeduction: otherDeduction,
+            month: int.tryParse(l.month.substring(5, 7)));
         await (update(payrollLines)..where((x) => x.id.equals(lineId))).write(PayrollLinesCompanion(
           paidDays: Value(c.paidDays),
           basic: Value(c.basic),
