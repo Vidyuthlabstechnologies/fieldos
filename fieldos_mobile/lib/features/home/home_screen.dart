@@ -23,6 +23,7 @@ import 'package:fieldos_mobile/features/warehouse/warehouse_screen.dart';
 import 'package:fieldos_mobile/features/assistant/assistant_screen.dart';
 import 'package:fieldos_mobile/features/brief/owner_brief_screen.dart';
 import 'package:fieldos_mobile/features/dashboard/dashboard_screen.dart';
+import 'package:fieldos_mobile/features/feedback/whats_new.dart';
 import 'package:fieldos_mobile/features/home/app_update_banner.dart';
 import 'package:fieldos_mobile/features/home/quick_actions.dart';
 import 'package:fieldos_mobile/features/home/unsent_work_card.dart';
@@ -90,7 +91,10 @@ class HomeScreen extends ConsumerWidget {
     final projectsAsync = ref.watch(projectsProvider(company.id));
     final hasProjects = projectsAsync.value?.isNotEmpty ?? false;
 
-    return Scaffold(
+    return WhatsNewGate(
+      db: ref.read(appDatabaseProvider),
+      companyId: company.id,
+      child: Scaffold(
       appBar: AppBar(
         title: _CompanyTitle(company: company, companies: session.companies),
         actions: [
@@ -321,6 +325,7 @@ class HomeScreen extends ConsumerWidget {
               onPressed: () => _newProject(context, ref, company.id),
             )
           : null,
+      ),
     );
   }
 }

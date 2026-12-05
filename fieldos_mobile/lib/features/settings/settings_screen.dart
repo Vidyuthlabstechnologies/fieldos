@@ -21,6 +21,7 @@ import 'package:fieldos_mobile/features/export/export_action.dart';
 import 'package:fieldos_mobile/features/legal/legal_screen.dart';
 import 'package:fieldos_mobile/features/legal/privacy_rights_screen.dart';
 import 'package:fieldos_mobile/features/subscription/my_subscription_sheet.dart';
+import 'package:fieldos_mobile/features/feedback/whats_new.dart';
 import 'package:fieldos_mobile/features/support/bug_report_screen.dart';
 import 'package:fieldos_mobile/features/settings/backup_actions.dart';
 import 'package:fieldos_mobile/features/team/team_sync_screen.dart';
@@ -401,6 +402,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             leading: const Icon(Icons.bug_report_outlined),
             title: Text(tr('Report a bug')),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BugReportScreen())),
+          ),
+          ListTile(
+            key: const Key('settings-whats-new'),
+            leading: const Icon(Icons.auto_awesome_outlined),
+            title: Text(tr("What's new")),
+            onTap: () => showWhatsNewSheet(context, ref.read(appDatabaseProvider)),
           ),
           ListTile(
             leading: const Icon(Icons.mail_outline),

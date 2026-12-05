@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase/supabase.dart';
 
+import 'package:fieldos_mobile/features/feedback/whats_new.dart';
 import 'package:fieldos_mobile/core/branded_page.dart';
 import 'package:fieldos_mobile/core/theme.dart';
 import 'package:fieldos_mobile/data/app_database.dart';
@@ -35,6 +36,7 @@ void main() {
 
   Future<(ProviderContainer, Project)> sample(WidgetTester tester, AppLanguage lang) async {
     final db = AppDatabase.memory();
+    await db.settingsDao.set(whatsNewSeenKey, '$latestNotesId'); // keep the What's new sheet off Home
     final container = ProviderContainer(overrides: [
       appDatabaseProvider.overrideWithValue(db),
       cloudSyncClientProvider.overrideWith((ref) {
