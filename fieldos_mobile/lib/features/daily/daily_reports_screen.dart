@@ -136,10 +136,14 @@ class _SiteCard extends StatelessWidget {
             const SizedBox(height: 6),
             InkWell(
               onTap: () => openToday(context, row.project, day: row.yesterday.day),
-              child: Row(children: [
+              // At least 48 dp tall so a gloved thumb can hit it.
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(children: [
                 Text('${tr('Yesterday')}: ', style: theme.textTheme.bodySmall),
                 Flexible(child: StatusPill(yLabel, tone: yTone)),
               ]),
+              ),
             ),
           ]),
         ),

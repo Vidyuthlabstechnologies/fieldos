@@ -4,6 +4,7 @@
 library;
 
 const Map<String, String> onboardingHi = {
+  'You can view this site but not change it.': 'आप इस साइट को देख सकते हैं, बदल नहीं सकते।',
   'Quickest, and no password to remember. Your team joins the same way.':
       'सबसे तेज़, और कोई पासवर्ड याद नहीं रखना। आपकी टीम भी ऐसे ही जुड़ती है।',
   'Use a username and password instead': 'इसकी जगह यूज़रनेम और पासवर्ड से',
@@ -44,6 +45,7 @@ const Map<String, String> onboardingHi = {
 };
 
 const Map<String, String> onboardingTe = {
+  'You can view this site but not change it.': 'మీరు ఈ సైట్‌ను చూడవచ్చు, కానీ మార్చలేరు.',
   'Quickest, and no password to remember. Your team joins the same way.':
       'చాలా త్వరగా, పాస్‌వర్డ్ గుర్తుపెట్టుకోవాల్సిన అవసరం లేదు. మీ టీమ్ కూడా ఇలాగే చేరుతుంది.',
   'Use a username and password instead': 'బదులుగా యూజర్‌నేమ్, పాస్‌వర్డ్‌తో',
@@ -84,6 +86,7 @@ const Map<String, String> onboardingTe = {
 };
 
 const Map<String, String> onboardingTa = {
+  'You can view this site but not change it.': 'இந்த தளத்தை நீங்கள் பார்க்கலாம், மாற்ற முடியாது.',
   'Quickest, and no password to remember. Your team joins the same way.':
       'மிக விரைவானது, நினைவில் வைக்க கடவுச்சொல் இல்லை. உங்கள் குழுவும் இதே வழியில் சேரும்.',
   'Use a username and password instead': 'பதிலாக பயனர்பெயர், கடவுச்சொல் பயன்படுத்து',
@@ -124,6 +127,7 @@ const Map<String, String> onboardingTa = {
 };
 
 const Map<String, String> onboardingKn = {
+  'You can view this site but not change it.': 'ನೀವು ಈ ಸೈಟ್ ಅನ್ನು ನೋಡಬಹುದು, ಆದರೆ ಬದಲಾಯಿಸಲು ಆಗುವುದಿಲ್ಲ.',
   'Quickest, and no password to remember. Your team joins the same way.':
       'ಅತಿ ವೇಗ, ನೆನಪಿಡಲು ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲ. ನಿಮ್ಮ ತಂಡವೂ ಹೀಗೆಯೇ ಸೇರುತ್ತದೆ.',
   'Use a username and password instead': 'ಬದಲಿಗೆ ಯೂಸರ್‌ನೇಮ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಿ',
@@ -164,6 +168,7 @@ const Map<String, String> onboardingKn = {
 };
 
 const Map<String, String> onboardingMr = {
+  'You can view this site but not change it.': 'तुम्ही ही साइट पाहू शकता, बदलू शकत नाही.',
   'Quickest, and no password to remember. Your team joins the same way.':
       'सर्वात जलद, आणि पासवर्ड लक्षात ठेवायची गरज नाही. तुमची टीमही अशीच जॉइन होते.',
   'Use a username and password instead': 'त्याऐवजी युजरनेम आणि पासवर्ड वापरा',
@@ -204,6 +209,7 @@ const Map<String, String> onboardingMr = {
 };
 
 const Map<String, String> onboardingEs = {
+  'You can view this site but not change it.': 'Puedes ver esta obra, pero no cambiarla.',
   'Quickest, and no password to remember. Your team joins the same way.':
       'Lo más rápido, y sin contraseña que recordar. Tu equipo se une igual.',
   'Use a username and password instead': 'Usar usuario y contraseña',
@@ -244,6 +250,7 @@ const Map<String, String> onboardingEs = {
 };
 
 const Map<String, String> onboardingMs = {
+  'You can view this site but not change it.': 'Anda boleh melihat tapak ini tetapi tidak boleh mengubahnya.',
   'Quickest, and no password to remember. Your team joins the same way.':
       'Paling cepat, dan tiada kata laluan untuk diingat. Pasukan anda sertai dengan cara yang sama.',
   'Use a username and password instead': 'Guna nama pengguna dan kata laluan',
@@ -284,6 +291,7 @@ const Map<String, String> onboardingMs = {
 };
 
 const Map<String, String> onboardingZh = {
+  'You can view this site but not change it.': '你可以查看此工地，但不能修改。',
   'Quickest, and no password to remember. Your team joins the same way.': '最快，也不用记密码。你的团队也用同样的方式加入。',
   'Use a username and password instead': '改用用户名和密码',
   'Get your first site running': '让你的第一个工地运转起来',
@@ -319,6 +327,7 @@ const Map<String, String> onboardingZh = {
 };
 
 const Map<String, String> onboardingAr = {
+  'You can view this site but not change it.': 'يمكنك عرض هذا الموقع ولكن لا يمكنك تعديله.',
   'Quickest, and no password to remember. Your team joins the same way.':
       'الأسرع، وبدون كلمة مرور تتذكرها. فريقك ينضم بالطريقة نفسها.',
   'Use a username and password instead': 'استخدم اسم مستخدم وكلمة مرور بدلاً من ذلك',
@@ -356,6 +365,7 @@ const Map<String, String> onboardingAr = {
 };
 
 const Map<String, String> onboardingUr = {
+  'You can view this site but not change it.': 'آپ اس سائٹ کو دیکھ سکتے ہیں، بدل نہیں سکتے۔',
   'Quickest, and no password to remember. Your team joins the same way.':
       'سب سے تیز، اور کوئی پاس ورڈ یاد نہیں رکھنا۔ آپ کی ٹیم بھی ایسے ہی جوائن کرتی ہے۔',
   'Use a username and password instead': 'اس کے بجائے یوزر نیم اور پاس ورڈ استعمال کریں',
@@ -395,6 +405,7 @@ const Map<String, String> onboardingUr = {
 };
 
 const Map<String, String> onboardingMl = {
+  'You can view this site but not change it.': 'നിങ്ങൾക്ക് ഈ സൈറ്റ് കാണാം, മാറ്റാൻ കഴിയില്ല.',
   'Quickest, and no password to remember. Your team joins the same way.':
       'ഏറ്റവും വേഗം, ഓർക്കാൻ പാസ്‌വേഡില്ല. നിങ്ങളുടെ ടീമും ഇങ്ങനെതന്നെ ചേരും.',
   'Use a username and password instead': 'പകരം യൂസർനെയിമും പാസ്‌വേഡും ഉപയോഗിക്കുക',
@@ -435,6 +446,7 @@ const Map<String, String> onboardingMl = {
 };
 
 const Map<String, String> onboardingPl = {
+  'You can view this site but not change it.': 'Możesz oglądać tę budowę, ale nie możesz jej zmieniać.',
   'Quickest, and no password to remember. Your team joins the same way.':
       'Najszybciej i bez hasła do zapamiętania. Twój zespół dołącza tak samo.',
   'Use a username and password instead': 'Użyj nazwy użytkownika i hasła',
@@ -475,6 +487,7 @@ const Map<String, String> onboardingPl = {
 };
 
 const Map<String, String> onboardingRo = {
+  'You can view this site but not change it.': 'Poți vedea acest șantier, dar nu îl poți modifica.',
   'Quickest, and no password to remember. Your team joins the same way.':
       'Cel mai rapid, fără parolă de ținut minte. Echipa ta se alătură la fel.',
   'Use a username and password instead': 'Folosește un nume de utilizator și o parolă',

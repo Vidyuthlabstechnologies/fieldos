@@ -453,6 +453,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> with 
       body: Column(
         children: [
           SampleProjectBanner(project: widget.project),
+          _ViewOnlyBanner(projectId: widget.project.id),
           Expanded(
             child: TabBarView(
               controller: _tabs,
@@ -523,6 +524,30 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> with 
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "You can look at this site but not change it", for a viewer. The buttons
+/// still show, and a change would be refused by the server, so say it up front.
+class _ViewOnlyBanner extends ConsumerWidget {
+  const _ViewOnlyBanner({required this.projectId});
+  final String projectId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final access = ref.watch(mySiteAccessProvider(projectId)).value;
+    if (access == null || access.canWrite) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      color: theme.colorScheme.surfaceContainerHighest,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(children: [
+        const Icon(Icons.visibility_outlined, size: 20),
+        const SizedBox(width: 12),
+        Expanded(child: Text(tr('You can view this site but not change it.'), style: theme.textTheme.bodyMedium)),
+      ]),
     );
   }
 }
