@@ -84,7 +84,27 @@ if [ "${PREFLIGHT_ONLY:-}" = "1" ]; then
   exit 0
 fi
 
+# Dart code is obfuscated, so a crash report's stack frames are unreadable
+# without these symbols. Keep build/symbols-<version>.zip PRIVATELY with the
+# build (never in a public repo or workflow artifact: it undoes the
+# obfuscation), then: flutter symbolize -i stack.txt -d build/symbols
+# Phones that already run an older, unobfuscated build keep reporting
+# readable stacks.
+# FIELDOS_OBFUSCATE=0 turns it off, for builds (like a public repo's CI run)
+# that have nowhere private to keep the symbols.
+symbols=build/symbols
+rm -rf "$symbols"
+hardening=()
+if [ "${FIELDOS_OBFUSCATE:-1}" != "0" ]; then
+  hardening=(--obfuscate "--split-debug-info=$symbols")
+fi
+
 flutter pub get
-flutter build apk --release "${defines[@]}"
-flutter build appbundle --release "${defines[@]}"
+flutter build apk --release "${hardening[@]}" "${defines[@]}"
+flutter build appbundle --release "${hardening[@]}" "${defines[@]}"
+version=$(sed -n 's/^version: *//p' pubspec.yaml | head -1 | tr '+' '-')
+if [ "${FIELDOS_OBFUSCATE:-1}" != "0" ]; then
+  (cd build && zip -qr "symbols-$version.zip" symbols)
+  ls -l "build/symbols-$version.zip"
+fi
 ls -l build/app/outputs/flutter-apk/app-release.apk build/app/outputs/bundle/release/app-release.aab
