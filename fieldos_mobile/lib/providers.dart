@@ -167,6 +167,10 @@ final documentsProvider = FutureProvider.autoDispose.family<List<Document>, Stri
 final workersProvider = FutureProvider.autoDispose.family<List<Worker>, String>(
     (ref, projectId) => ref.watch(appDatabaseProvider).workerDao.forProject(projectId));
 
+/// The planned days of pay per week for each trade on a site.
+final manpowerPlanProvider = FutureProvider.autoDispose.family<Map<String, double>, String>(
+    (ref, projectId) => ref.watch(appDatabaseProvider).siteOpsDao.manpowerPlanFor(projectId));
+
 /// Estimation / BOQ providers (existing EstimationDao, new providers).
 final estimationsProvider = FutureProvider.autoDispose.family<List<Estimation>, String>(
     (ref, projectId) => ref.watch(appDatabaseProvider).estimationDao.forProject(projectId));

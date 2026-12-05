@@ -29,6 +29,7 @@ const siteExecutionTables = {
   'site_safety_breaches': 'safety_breaches',
   'site_gate_checks': 'gate_checks',
   'site_task_checks': 'task_checks',
+  'site_manpower_plan': 'manpower_plans',
 };
 
 /// Tables whose rows are a file on the phone, uploaded to Storage under
@@ -44,6 +45,7 @@ const siteExecutionProjectScoped = {
   'site_defects', 'site_execution_photos', 'site_handover_units', 'site_handover_checks', 'worker_permits',
   'site_drawing_pins', 'site_submittals', 'site_approvals', 'site_liaison_logs',
   'site_quality_tests', 'site_safety_breaches', 'site_gate_checks', 'site_task_checks',
+  'site_manpower_plan',
 };
 
 /// Person columns on these tables, swapped between the phone's and the
@@ -51,7 +53,7 @@ const siteExecutionProjectScoped = {
 /// (owner_id, raised_by, created_by, decided_by, uploaded_by and
 /// assignee_id are already in SyncEngine.userIdColumns.)
 const siteExecutionUserColumns = {
-  'tested_by', 'logged_by', 'checked_by', 'cleared_by', 'answered_by', 'fixed_by', 'closed_by', 'handed_over_by', 'done_by', 'removed_by',
+  'set_by', 'tested_by', 'logged_by', 'checked_by', 'cleared_by', 'answered_by', 'fixed_by', 'closed_by', 'handed_over_by', 'done_by', 'removed_by',
 };
 
 /// Timestamps go to the server in UTC and come back as local time.
@@ -127,6 +129,7 @@ Insertable<DataClass> executionFromRemote(String serverTable, Map<String, dynami
     'site_safety_breaches' => SafetyBreach.fromJson(camel, serializer: _iso),
     'site_gate_checks' => GateCheck.fromJson(camel, serializer: _iso),
     'site_task_checks' => TaskCheck.fromJson(camel, serializer: _iso),
+    'site_manpower_plan' => ManpowerPlan.fromJson(camel, serializer: _iso),
     _ => throw ArgumentError('Not a site execution table: $serverTable'),
   };
   return d as Insertable<DataClass>;
@@ -153,5 +156,6 @@ TableInfo<Table, DataClass> executionTable(AppDatabase db, String serverTable) =
       'site_safety_breaches' => db.safetyBreaches,
       'site_gate_checks' => db.gateChecks,
       'site_task_checks' => db.taskChecks,
+      'site_manpower_plan' => db.manpowerPlans,
       _ => throw ArgumentError('Not a site execution table: $serverTable'),
     } as TableInfo<Table, DataClass>;

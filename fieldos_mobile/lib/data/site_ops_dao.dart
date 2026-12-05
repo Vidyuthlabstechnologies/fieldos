@@ -328,4 +328,62 @@ class SiteOpsDao {
         await _queue('site_task_checks', 'insert', row);
         return row;
       });
+
+  // --- Manpower plan ----------------------------------------------------------
+
+  /// The plan for a site: the newest row of each trade (trades are matched
+  /// ignoring case), trades planned at 0 days left out.
+  Future<Map<String, double>> manpowerPlanFor(String projectId) async {
+    final rows = await (db.select(db.manpowerPlans)
+          ..where((p) => p.projectId.equals(projectId))
+          ..orderBy([(p) => OrderingTerm.asc(p.updatedAt)]))
+        .get();
+    final newest = <String, ManpowerPlan>{};
+    for (final r in rows) {
+      newest[r.trade.trim().toLowerCase()] = r;
+    }
+    return {
+      for (final r in newest.values)
+        if (r.daysPerWeek > 0) r.trade.trim(): r.daysPerWeek,
+    };
+  }
+
+  /// Plans [daysPerWeek] days of pay a week for [trade] (0 clears it).
+  Future<void> setManpower({
+    required String projectId,
+    required String trade,
+    required double daysPerWeek,
+    required String by,
+    DateTime? now,
+  }) =>
+      db.transaction(() async {
+        final name = _clip(trade, 60);
+        if (name == null) throw ExecutionRefused(tr('Write the trade.'));
+        if (daysPerWeek.isNaN || daysPerWeek < 0 || daysPerWeek > 1000) {
+          throw ExecutionRefused(tr('Planned days must be between 0 and 1000.'));
+        }
+        final t = now ?? DateTime.now();
+        final all = await (db.select(db.manpowerPlans)..where((p) => p.projectId.equals(projectId))).get();
+        final same = all.where((p) => p.trade.trim().toLowerCase() == name.toLowerCase()).toList()
+          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+        if (same.isEmpty) {
+          if (daysPerWeek == 0) return;
+          final row = await db.into(db.manpowerPlans).insertReturning(ManpowerPlansCompanion.insert(
+                id: _uuid.v4(),
+                projectId: projectId,
+                trade: name,
+                daysPerWeek: daysPerWeek,
+                setBy: by,
+                createdAt: Value(t),
+                updatedAt: Value(t),
+              ));
+          await _queue('site_manpower_plan', 'insert', row);
+        } else {
+          final id = same.first.id;
+          await (db.update(db.manpowerPlans)..where((p) => p.id.equals(id))).write(
+              ManpowerPlansCompanion(daysPerWeek: Value(daysPerWeek), setBy: Value(by), updatedAt: Value(t)));
+          final row = await (db.select(db.manpowerPlans)..where((p) => p.id.equals(id))).getSingle();
+          await _queue('site_manpower_plan', 'update', row);
+        }
+      });
 }

@@ -21,6 +21,11 @@ class ReleaseNote {
 /// Newest first. Labels are literals so the translation tables cover them.
 List<ReleaseNote> releaseNotes() => [
       ReleaseNote(
+        tr('Plan against actual labour'),
+        tr("Owners and project managers can set the days of pay planned each week for each trade. The Labour tab then shows the week's days against the plan."),
+        Icons.event_available_outlined,
+      ),
+      ReleaseNote(
         tr('Import from Excel'),
         tr('Pick an Excel or CSV file when you add many workers, suppliers or materials. The first row can be headings.'),
         Icons.upload_file_outlined,
@@ -36,7 +41,7 @@ List<ReleaseNote> releaseNotes() => [
       ),
     ];
 
-const latestNotesId = 2;
+const latestNotesId = 3;
 
 /// True when the sheet should show: an existing user who has not seen
 /// this note. A brand-new install (no company yet) is marked seen instead.

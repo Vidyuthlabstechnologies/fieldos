@@ -142,6 +142,7 @@ String? _clip(String? s, int max) {
   SafetyBreaches,
   GateChecks,
   TaskChecks,
+  ManpowerPlans,
   SyncOutbox,
 ])
 class AppDatabase extends _$AppDatabase {
@@ -222,7 +223,7 @@ class AppDatabase extends _$AppDatabase {
             );
 
   @override
-  int get schemaVersion => 46;
+  int get schemaVersion => 47;
 
   // v3 shipped with no MigrationStrategy at all -- the default only creates
   // missing tables, never adds columns, so any additive change to an
@@ -500,6 +501,10 @@ class AppDatabase extends _$AppDatabase {
             // Tasks that need an on-site check before 100%, and the checks.
             await _addColumnIfMissing(m, tasks, tasks.verifyRequired);
             await _createTableIfMissing(m, taskChecks);
+          }
+          if (from < 47) {
+            // The planned days of pay per trade, for plan against actual labour.
+            await _createTableIfMissing(m, manpowerPlans);
           }
         },
         beforeOpen: (details) => ensureLookupIndexes(),
