@@ -211,7 +211,10 @@ class _Chart extends StatelessWidget {
           // Time runs left to right in every language, as on paper charts.
           child: Directionality(
             textDirection: TextDirection.ltr,
-            child: GestureDetector(
+            // The task names on the left are the labelled buttons for a screen
+            // reader; this painted area is only for a finger.
+            child: ExcludeSemantics(
+              child: GestureDetector(
               onTapUp: (e) {
                 final i = ((e.localPosition.dy - _headerHeight) / _rowHeight).floor();
                 if (i >= 0 && i < s.rows.length) onTap(s.rows[i]);
@@ -234,6 +237,7 @@ class _Chart extends StatelessWidget {
                   todayColor: theme.colorScheme.tertiary,
                 ),
               ),
+            ),
             ),
           ),
         ),

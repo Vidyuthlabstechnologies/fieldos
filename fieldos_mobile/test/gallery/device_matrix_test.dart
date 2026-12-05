@@ -54,6 +54,26 @@ import 'package:fieldos_mobile/features/team/team_sync_screen.dart';
 import 'package:fieldos_mobile/features/tour/app_tour.dart';
 import 'package:fieldos_mobile/l10n/language.dart';
 import 'package:fieldos_mobile/l10n/language_welcome.dart';
+import 'package:fieldos_mobile/features/close/week_close_screen.dart';
+import 'package:fieldos_mobile/features/commercial/commercial_screens.dart';
+import 'package:fieldos_mobile/features/commercial/exceptions_screen.dart';
+import 'package:fieldos_mobile/features/execution/execution_portfolio_screen.dart';
+import 'package:fieldos_mobile/features/execution/pre_construction_screen.dart';
+import 'package:fieldos_mobile/features/execution/site_ops_screen.dart';
+import 'package:fieldos_mobile/features/execution/value_engineering_screen.dart';
+import 'package:fieldos_mobile/features/security/app_lock.dart';
+import 'package:fieldos_mobile/auth/site_roles.dart';
+import 'package:fieldos_mobile/features/attendance/attendance_screens.dart';
+import 'package:fieldos_mobile/features/crm/crm_screen.dart';
+import 'package:fieldos_mobile/features/daily/daily_reports_screen.dart';
+import 'package:fieldos_mobile/features/equipment/hire_register_screen.dart';
+import 'package:fieldos_mobile/features/payroll/payroll_screen.dart';
+import 'package:fieldos_mobile/features/portfolio/portfolio_screen.dart';
+import 'package:fieldos_mobile/features/schedule/gantt_screen.dart';
+import 'package:fieldos_mobile/features/team/site_team_screen.dart';
+import 'package:fieldos_mobile/features/warehouse/warehouse_screen.dart';
+import 'package:fieldos_mobile/features/workers/worker_permits_screen.dart';
+import 'package:fieldos_mobile/features/portals/portal_screens.dart';
 import 'package:fieldos_mobile/providers.dart';
 import 'package:fieldos_mobile/sync/cloud_sync_providers.dart';
 
@@ -97,7 +117,8 @@ final _a11y = _env['MATRIX_A11Y'] != '0';
 // Contrast is sampled from the rendered pixels, which misreads small
 // anti-aliased text, so it is opt-in; theme_contrast_test checks the colours.
 final _contrast = _env['MATRIX_CONTRAST'] == '1';
-final _setting = '${_market == Market.india ? '' : '${_market.id}_'}${_deviceName}_x${_scale}_${_dark ? 'dark' : 'light'}_${_lang.code}';
+final _role = _env['MATRIX_ROLE'];
+final _setting = '${_role == null ? '' : '${_role}_'}${_market == Market.india ? '' : '${_market.id}_'}${_deviceName}_x${_scale}_${_dark ? 'dark' : 'light'}_${_lang.code}';
 final _outDir = Directory('${_env['MATRIX_OUT'] ?? 'build/matrix'}/$_setting');
 
 var _fontsLoaded = false;
@@ -164,6 +185,30 @@ final Map<String, _Shot> _screens = {
   '48_bug_report': (c, p) => const BugReportScreen(),
   '50_site_brief': (c, p) => OwnerBriefScreen(companyId: p.companyId, companyName: 'Sri Sai Constructions'),
   '51_who_you_owe': (c, p) => PayablesScreen(companyId: p.companyId),
+  '52_pre_construction': (c, p) => PreConstructionScreen(project: p),
+  '53_value_engineering': (c, p) => ValueEngineeringScreen(project: p),
+  for (var i = 0; i < 3; i++) '54${i}_site_ops': (c, p) => SiteOpsScreen(project: p, initialTab: i),
+  '55_execution_portfolio': (c, p) => ExecutionPortfolioScreen(companyId: p.companyId),
+  '56_company_standards': (c, p) => CompanyStandardsScreen(companyId: p.companyId),
+  for (var i = 0; i < 3; i++) '57${i}_commercial': (c, p) => CommercialScreen(project: p, initialTab: i),
+  '58_commercial_exceptions': (c, p) => CommercialExceptionsScreen(companyId: p.companyId),
+  '59_weekly_close_list': (c, p) => WeeklyCloseListScreen(companyId: p.companyId),
+  '590_week_close': (c, p) => WeekCloseScreen(project: p, weekOf: DateTime.now()),
+  '591_pin_pad': (c, p) => Scaffold(body: PinPad(title: 'Enter your PIN', note: '3 tries left', onSubmit: (_) async => false, onForgot: () {})),
+  '592_pin_locked': (c, p) => Scaffold(body: PinPad(title: 'Enter your PIN', lockedFor: const Duration(seconds: 90), onSubmit: (_) async => false)),
+  '60a_staff_attendance': (c, p) => StaffAttendanceScreen(companyId: p.companyId, userId: c.read(sessionProvider).user!.id),
+  '60b_my_attendance': (c, p) => MyAttendanceScreen(companyId: p.companyId, userId: c.read(sessionProvider).user!.id),
+  '60c_warehouse': (c, p) => WarehouseScreen(companyId: p.companyId, userId: c.read(sessionProvider).user!.id),
+  '60d_staff_salaries': (c, p) => StaffSalariesScreen(companyId: p.companyId, userId: c.read(sessionProvider).user!.id),
+  '60e_leads': (c, p) => LeadsScreen(companyId: p.companyId),
+  '60f_portfolio': (c, p) => PortfolioScreen(companyId: p.companyId),
+  '60g_daily_reports': (c, p) => DailyReportsScreen(companyId: p.companyId),
+  '60h_gantt': (c, p) => GanttScreen(project: p),
+  '60i_site_permits': (c, p) => SitePermitsScreen(projectId: p.id),
+  '60j_hire_register': (c, p) => HireRegisterScreen(projectId: p.id),
+  // Client/supplier/subcontractor homes read the cloud (pending network timers), so the matrix can't render them.
+  '61d_portal_join': (c, p) => const PortalJoinScreen(),
+  '60k_site_team': (c, p) => SiteTeamScreen(project: p),
   for (var i = 0; i < appTourSteps().length; i++)
     '6${i.toString().padLeft(2, '0')}_tour': (c, p) =>
         AppTourScreen(companyId: p.companyId, project: p, initialStep: i),
@@ -201,6 +246,15 @@ void main() {
       final db = AppDatabase.memory();
       final container = ProviderContainer(overrides: [
         appDatabaseProvider.overrideWithValue(db),
+        if (_role != null)
+          mySiteAccessProvider.overrideWith((ref, projectId) async => SiteAccessFor(
+                companyRole: _role == 'owner' ? 'owner' : _role == 'viewer' ? 'viewer' : 'member',
+                member: _role == 'owner'
+                    ? null
+                    : ProjectMember(
+                        id: 'm1', projectId: projectId, userId: 'u2', role: _role!,
+                        createdAt: DateTime(2026, 12, 1), updatedAt: DateTime(2026, 12, 1)),
+              )),
         cloudSyncClientProvider.overrideWith((ref) {
           final c = SupabaseClient('http://localhost:1', 'anon',
               authOptions: const AuthClientOptions(autoRefreshToken: false, authFlowType: AuthFlowType.implicit));

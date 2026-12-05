@@ -599,7 +599,7 @@ class _StaffAttendanceScreenState extends ConsumerState<StaffAttendanceScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(tr('Staff attendance')),
-          bottom: TabBar(tabs: [
+          bottom: AppBarTabs(tabs: [
             Tab(text: tr('Today')),
             Tab(child: waitingCount == 0 ? Text(tr('Waiting')) : Badge.count(count: waitingCount, child: Text(tr('Waiting')))),
             Tab(text: tr('Month')),
