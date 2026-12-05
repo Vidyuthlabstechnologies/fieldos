@@ -31,6 +31,7 @@ import 'package:fieldos_mobile/sync/cloud_sync_providers.dart';
 import 'package:fieldos_mobile/features/shared/photo_capture.dart';
 import 'package:fieldos_mobile/features/shared/photo_viewer.dart';
 import 'package:fieldos_mobile/l10n/language.dart';
+import 'package:fieldos_mobile/features/import/choose_file_button.dart';
 import 'package:fieldos_mobile/features/mascot/mitra.dart';
 
 class ProcurementView extends ConsumerStatefulWidget {
@@ -227,6 +228,8 @@ class _SuppliersTab extends ConsumerWidget {
             Text(
                 tr('One supplier per line: name, phone, GSTIN, what you owe them today. Only the name is needed. Write "advance" after an amount they hold of yours.'),
                 style: Theme.of(ctx).textTheme.bodySmall),
+            const SizedBox(height: 8),
+            ChooseFileButton(onText: (t) => text.text = t),
             const SizedBox(height: 8),
             TextField(
               controller: text,

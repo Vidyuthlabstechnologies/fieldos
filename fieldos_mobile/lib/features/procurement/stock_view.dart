@@ -6,7 +6,9 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:fieldos_mobile/core/format.dart';
 import 'package:fieldos_mobile/core/ui.dart';
 import 'package:fieldos_mobile/data/app_database.dart';
+import 'package:fieldos_mobile/features/import/choose_file_button.dart';
 import 'package:fieldos_mobile/features/procurement/purchase_screens.dart';
+import 'package:fieldos_mobile/features/procurement/stock_import.dart';
 import 'package:fieldos_mobile/features/procurement/site_stock.dart';
 import 'package:fieldos_mobile/features/warehouse/warehouse_rules.dart' show onTheWayTo;
 import 'package:fieldos_mobile/features/warehouse/warehouse_screen.dart' show showMoveForm, showReceiveDialog, moveRouteText;
@@ -56,6 +58,12 @@ class StockView extends ConsumerWidget {
                     label: Text(tr('Add stock already on site')),
                     onPressed: () => _addOpeningStock(context, ref),
                   ),
+                  TextButton.icon(
+                    key: const Key('add-many-stock-empty'),
+                    icon: const Icon(Icons.playlist_add),
+                    label: Text(tr('Add many materials')),
+                    onPressed: () => _addManyStock(context, ref),
+                  ),
                 ]),
               ))
             : ListView(padding: const EdgeInsets.only(bottom: 80), children: [
@@ -95,6 +103,12 @@ class StockView extends ConsumerWidget {
                       icon: const Icon(Icons.inventory_outlined),
                       label: Text(tr('Opening stock')),
                       onPressed: () => _addOpeningStock(context, ref),
+                    ),
+                    TextButton.icon(
+                      key: const Key('add-many-stock'),
+                      icon: const Icon(Icons.playlist_add),
+                      label: Text(tr('Add many materials')),
+                      onPressed: () => _addManyStock(context, ref),
                     ),
                     TextButton.icon(
                       icon: const Icon(Icons.calculate_outlined),
@@ -226,6 +240,66 @@ class StockView extends ConsumerWidget {
         ));
     ref.invalidate(siteStockProvider(projectId));
     ref.invalidate(receiptsProvider(projectId));
+  }
+
+  /// Many materials at once, from a paste or an Excel/CSV file
+  /// (stock_import.dart). Same as Stock already on site: costs nothing here.
+  Future<void> _addManyStock(BuildContext context, WidgetRef ref) async {
+    final text = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('Add many materials')),
+        content: SizedBox(
+          width: 400,
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tr('One material per line: name, quantity, unit. It is stock already in the store, not money spent.'),
+                  style: Theme.of(ctx).textTheme.bodySmall),
+              const SizedBox(height: 8),
+              ChooseFileButton(onText: (t) => text.text = t),
+              const SizedBox(height: 8),
+              TextField(
+                key: const Key('many-stock-text'),
+                controller: text,
+                minLines: 5,
+                maxLines: 12,
+                decoration: const InputDecoration(hintText: 'Cement, 120, bag\nSand, 18, tractor load'),
+              ),
+            ]),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+          FilledButton(key: const Key('many-stock-add'), onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Add'))),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    final parsed = parseStockLines(text.text);
+    if (parsed.items.isEmpty) {
+      showSnack(context, tr('No materials found. Put one material on each line, with its quantity.'), error: true);
+      return;
+    }
+    final db = ref.read(appDatabaseProvider);
+    final at = DateTime.now();
+    for (final m in parsed.items) {
+      await db.materialDao.createReceipt(MaterialReceiptsCompanion.insert(
+        id: const Uuid().v4(),
+        projectId: projectId,
+        materialName: m.name,
+        quantity: m.quantity,
+        unit: Value(m.unit),
+        amount: 0,
+        receivedBy: userId,
+        receivedOn: at,
+        notes: const Value(openingStockNote),
+      ));
+    }
+    ref.invalidate(siteStockProvider(projectId));
+    ref.invalidate(receiptsProvider(projectId));
+    if (!context.mounted) return;
+    showSnack(context, trf('{n} materials added to the stock.', {'n': parsed.items.length}));
   }
 
   Future<void> _recordUsage(BuildContext context, WidgetRef ref, {StockLine? preset}) async {

@@ -21,12 +21,22 @@ class ReleaseNote {
 /// Newest first. Labels are literals so the translation tables cover them.
 List<ReleaseNote> releaseNotes() => [
       ReleaseNote(
+        tr('Import from Excel'),
+        tr('Pick an Excel or CSV file when you add many workers, suppliers or materials. The first row can be headings.'),
+        Icons.upload_file_outlined,
+      ),
+      ReleaseNote(
+        tr('Labour this week'),
+        tr("See each trade's days of pay against the week before on the Labour tab."),
+        Icons.groups_outlined,
+      ),
+      ReleaseNote(
         tr('A place for what is new'),
         tr('After an update, a short note like this tells you what changed. You can read it again in Settings.'),
       ),
     ];
 
-const latestNotesId = 1;
+const latestNotesId = 2;
 
 /// True when the sheet should show: an existing user who has not seen
 /// this note. A brand-new install (no company yet) is marked seen instead.
