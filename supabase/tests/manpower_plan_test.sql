@@ -5,14 +5,20 @@ begin;
 
 insert into auth.users (id, email, aud, role) values
   ('3a000000-0000-4000-8000-0000000000a1', 'mp-owner@example.test', 'authenticated', 'authenticated'),
-  ('3a000000-0000-4000-8000-0000000000a2', 'mp-eng@example.test', 'authenticated', 'authenticated');
+  ('3a000000-0000-4000-8000-0000000000a2', 'mp-eng@example.test', 'authenticated', 'authenticated'),
+  ('3a000000-0000-4000-8000-0000000000a3', 'mp-view@example.test', 'authenticated', 'authenticated');
 insert into companies (id, name, join_code, created_by) values
   ('3a000000-0000-4000-8000-00000000c0a0', 'Plan Co', 'PLANAAAAA1', '3a000000-0000-4000-8000-0000000000a1');
 insert into company_members (company_id, user_id, role) values
   ('3a000000-0000-4000-8000-00000000c0a0', '3a000000-0000-4000-8000-0000000000a1', 'owner'),
-  ('3a000000-0000-4000-8000-00000000c0a0', '3a000000-0000-4000-8000-0000000000a2', 'engineer');
+  ('3a000000-0000-4000-8000-00000000c0a0', '3a000000-0000-4000-8000-0000000000a2', 'site_engineer'),
+  ('3a000000-0000-4000-8000-00000000c0a0', '3a000000-0000-4000-8000-0000000000a3', 'site_engineer');
 insert into projects (id, company_id, name) values
   ('3a000000-0000-4000-8000-0000000000f1', '3a000000-0000-4000-8000-00000000c0a0', 'Site A');
+
+insert into project_members (project_id, user_id, role) values
+  ('3a000000-0000-4000-8000-0000000000f1', '3a000000-0000-4000-8000-0000000000a2', 'site_engineer'),
+  ('3a000000-0000-4000-8000-0000000000f1', '3a000000-0000-4000-8000-0000000000a3', 'viewer');
 
 create or replace function pg_temp.refused(p_sql text, p_what text) returns void language plpgsql as $$
 begin
@@ -46,5 +52,13 @@ do $$ begin
   end if;
 end $$;
 
+-- A viewer can read it too, and change nothing.
+select set_config('request.jwt.claims', '{"sub":"3a000000-0000-4000-8000-0000000000a3","role":"authenticated"}', true);
+do $$ begin
+  if (select count(*) from site_manpower_plan) <> 1 then raise exception 'a viewer should read the plan'; end if;
+end $$;
+select pg_temp.refused($$update site_manpower_plan set days_per_week = 1 where id = '3a000000-0000-4000-8000-0000000009a1'$$, 'viewer changes the plan');
+
+reset role;
 rollback;
 select 'manpower_plan_test passed';
