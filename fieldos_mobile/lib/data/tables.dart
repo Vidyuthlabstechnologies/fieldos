@@ -79,6 +79,10 @@ class Projects extends Table {
   RealColumn get locationLat => real().nullable()();
   RealColumn get locationLng => real().nullable()();
   IntColumn get geofenceRadiusM => integer().nullable()();
+
+  /// The site's state as its two-digit GST state code (India): building
+  /// work is supplied where the site is, which decides CGST+SGST or IGST.
+  TextColumn get siteState => text().withLength(min: 2, max: 2).nullable()();
   DateTimeColumn get startDate => dateTime().nullable()();
   DateTimeColumn get endDate => dateTime().nullable()();
   TextColumn get status => text().withLength(min: 1, max: 20).withDefault(const Constant('planning'))();

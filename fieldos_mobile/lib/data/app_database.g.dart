@@ -1682,6 +1682,21 @@ class $ProjectsTable extends Projects with TableInfo<$ProjectsTable, Project> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _siteStateMeta = const VerificationMeta(
+    'siteState',
+  );
+  @override
+  late final GeneratedColumn<String> siteState = GeneratedColumn<String>(
+    'site_state',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 2,
+      maxTextLength: 2,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _startDateMeta = const VerificationMeta(
     'startDate',
   );
@@ -1739,6 +1754,7 @@ class $ProjectsTable extends Projects with TableInfo<$ProjectsTable, Project> {
     locationLat,
     locationLng,
     geofenceRadiusM,
+    siteState,
     startDate,
     endDate,
     status,
@@ -1810,6 +1826,12 @@ class $ProjectsTable extends Projects with TableInfo<$ProjectsTable, Project> {
         ),
       );
     }
+    if (data.containsKey('site_state')) {
+      context.handle(
+        _siteStateMeta,
+        siteState.isAcceptableOrUnknown(data['site_state']!, _siteStateMeta),
+      );
+    }
     if (data.containsKey('start_date')) {
       context.handle(
         _startDateMeta,
@@ -1871,6 +1893,10 @@ class $ProjectsTable extends Projects with TableInfo<$ProjectsTable, Project> {
         DriftSqlType.int,
         data['${effectivePrefix}geofence_radius_m'],
       ),
+      siteState: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_state'],
+      ),
       startDate: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}start_date'],
@@ -1904,6 +1930,10 @@ class Project extends DataClass implements Insertable<Project> {
   final double? locationLat;
   final double? locationLng;
   final int? geofenceRadiusM;
+
+  /// The site's state as its two-digit GST state code (India): building
+  /// work is supplied where the site is, which decides CGST+SGST or IGST.
+  final String? siteState;
   final DateTime? startDate;
   final DateTime? endDate;
   final String status;
@@ -1916,6 +1946,7 @@ class Project extends DataClass implements Insertable<Project> {
     this.locationLat,
     this.locationLng,
     this.geofenceRadiusM,
+    this.siteState,
     this.startDate,
     this.endDate,
     required this.status,
@@ -1938,6 +1969,9 @@ class Project extends DataClass implements Insertable<Project> {
     }
     if (!nullToAbsent || geofenceRadiusM != null) {
       map['geofence_radius_m'] = Variable<int>(geofenceRadiusM);
+    }
+    if (!nullToAbsent || siteState != null) {
+      map['site_state'] = Variable<String>(siteState);
     }
     if (!nullToAbsent || startDate != null) {
       map['start_date'] = Variable<DateTime>(startDate);
@@ -1967,6 +2001,9 @@ class Project extends DataClass implements Insertable<Project> {
       geofenceRadiusM: geofenceRadiusM == null && nullToAbsent
           ? const Value.absent()
           : Value(geofenceRadiusM),
+      siteState: siteState == null && nullToAbsent
+          ? const Value.absent()
+          : Value(siteState),
       startDate: startDate == null && nullToAbsent
           ? const Value.absent()
           : Value(startDate),
@@ -1991,6 +2028,7 @@ class Project extends DataClass implements Insertable<Project> {
       locationLat: serializer.fromJson<double?>(json['locationLat']),
       locationLng: serializer.fromJson<double?>(json['locationLng']),
       geofenceRadiusM: serializer.fromJson<int?>(json['geofenceRadiusM']),
+      siteState: serializer.fromJson<String?>(json['siteState']),
       startDate: serializer.fromJson<DateTime?>(json['startDate']),
       endDate: serializer.fromJson<DateTime?>(json['endDate']),
       status: serializer.fromJson<String>(json['status']),
@@ -2008,6 +2046,7 @@ class Project extends DataClass implements Insertable<Project> {
       'locationLat': serializer.toJson<double?>(locationLat),
       'locationLng': serializer.toJson<double?>(locationLng),
       'geofenceRadiusM': serializer.toJson<int?>(geofenceRadiusM),
+      'siteState': serializer.toJson<String?>(siteState),
       'startDate': serializer.toJson<DateTime?>(startDate),
       'endDate': serializer.toJson<DateTime?>(endDate),
       'status': serializer.toJson<String>(status),
@@ -2023,6 +2062,7 @@ class Project extends DataClass implements Insertable<Project> {
     Value<double?> locationLat = const Value.absent(),
     Value<double?> locationLng = const Value.absent(),
     Value<int?> geofenceRadiusM = const Value.absent(),
+    Value<String?> siteState = const Value.absent(),
     Value<DateTime?> startDate = const Value.absent(),
     Value<DateTime?> endDate = const Value.absent(),
     String? status,
@@ -2037,6 +2077,7 @@ class Project extends DataClass implements Insertable<Project> {
     geofenceRadiusM: geofenceRadiusM.present
         ? geofenceRadiusM.value
         : this.geofenceRadiusM,
+    siteState: siteState.present ? siteState.value : this.siteState,
     startDate: startDate.present ? startDate.value : this.startDate,
     endDate: endDate.present ? endDate.value : this.endDate,
     status: status ?? this.status,
@@ -2059,6 +2100,7 @@ class Project extends DataClass implements Insertable<Project> {
       geofenceRadiusM: data.geofenceRadiusM.present
           ? data.geofenceRadiusM.value
           : this.geofenceRadiusM,
+      siteState: data.siteState.present ? data.siteState.value : this.siteState,
       startDate: data.startDate.present ? data.startDate.value : this.startDate,
       endDate: data.endDate.present ? data.endDate.value : this.endDate,
       status: data.status.present ? data.status.value : this.status,
@@ -2076,6 +2118,7 @@ class Project extends DataClass implements Insertable<Project> {
           ..write('locationLat: $locationLat, ')
           ..write('locationLng: $locationLng, ')
           ..write('geofenceRadiusM: $geofenceRadiusM, ')
+          ..write('siteState: $siteState, ')
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
           ..write('status: $status, ')
@@ -2093,6 +2136,7 @@ class Project extends DataClass implements Insertable<Project> {
     locationLat,
     locationLng,
     geofenceRadiusM,
+    siteState,
     startDate,
     endDate,
     status,
@@ -2109,6 +2153,7 @@ class Project extends DataClass implements Insertable<Project> {
           other.locationLat == this.locationLat &&
           other.locationLng == this.locationLng &&
           other.geofenceRadiusM == this.geofenceRadiusM &&
+          other.siteState == this.siteState &&
           other.startDate == this.startDate &&
           other.endDate == this.endDate &&
           other.status == this.status &&
@@ -2123,6 +2168,7 @@ class ProjectsCompanion extends UpdateCompanion<Project> {
   final Value<double?> locationLat;
   final Value<double?> locationLng;
   final Value<int?> geofenceRadiusM;
+  final Value<String?> siteState;
   final Value<DateTime?> startDate;
   final Value<DateTime?> endDate;
   final Value<String> status;
@@ -2136,6 +2182,7 @@ class ProjectsCompanion extends UpdateCompanion<Project> {
     this.locationLat = const Value.absent(),
     this.locationLng = const Value.absent(),
     this.geofenceRadiusM = const Value.absent(),
+    this.siteState = const Value.absent(),
     this.startDate = const Value.absent(),
     this.endDate = const Value.absent(),
     this.status = const Value.absent(),
@@ -2150,6 +2197,7 @@ class ProjectsCompanion extends UpdateCompanion<Project> {
     this.locationLat = const Value.absent(),
     this.locationLng = const Value.absent(),
     this.geofenceRadiusM = const Value.absent(),
+    this.siteState = const Value.absent(),
     this.startDate = const Value.absent(),
     this.endDate = const Value.absent(),
     this.status = const Value.absent(),
@@ -2166,6 +2214,7 @@ class ProjectsCompanion extends UpdateCompanion<Project> {
     Expression<double>? locationLat,
     Expression<double>? locationLng,
     Expression<int>? geofenceRadiusM,
+    Expression<String>? siteState,
     Expression<DateTime>? startDate,
     Expression<DateTime>? endDate,
     Expression<String>? status,
@@ -2180,6 +2229,7 @@ class ProjectsCompanion extends UpdateCompanion<Project> {
       if (locationLat != null) 'location_lat': locationLat,
       if (locationLng != null) 'location_lng': locationLng,
       if (geofenceRadiusM != null) 'geofence_radius_m': geofenceRadiusM,
+      if (siteState != null) 'site_state': siteState,
       if (startDate != null) 'start_date': startDate,
       if (endDate != null) 'end_date': endDate,
       if (status != null) 'status': status,
@@ -2196,6 +2246,7 @@ class ProjectsCompanion extends UpdateCompanion<Project> {
     Value<double?>? locationLat,
     Value<double?>? locationLng,
     Value<int?>? geofenceRadiusM,
+    Value<String?>? siteState,
     Value<DateTime?>? startDate,
     Value<DateTime?>? endDate,
     Value<String>? status,
@@ -2210,6 +2261,7 @@ class ProjectsCompanion extends UpdateCompanion<Project> {
       locationLat: locationLat ?? this.locationLat,
       locationLng: locationLng ?? this.locationLng,
       geofenceRadiusM: geofenceRadiusM ?? this.geofenceRadiusM,
+      siteState: siteState ?? this.siteState,
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
       status: status ?? this.status,
@@ -2242,6 +2294,9 @@ class ProjectsCompanion extends UpdateCompanion<Project> {
     if (geofenceRadiusM.present) {
       map['geofence_radius_m'] = Variable<int>(geofenceRadiusM.value);
     }
+    if (siteState.present) {
+      map['site_state'] = Variable<String>(siteState.value);
+    }
     if (startDate.present) {
       map['start_date'] = Variable<DateTime>(startDate.value);
     }
@@ -2270,6 +2325,7 @@ class ProjectsCompanion extends UpdateCompanion<Project> {
           ..write('locationLat: $locationLat, ')
           ..write('locationLng: $locationLng, ')
           ..write('geofenceRadiusM: $geofenceRadiusM, ')
+          ..write('siteState: $siteState, ')
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
           ..write('status: $status, ')
@@ -63818,6 +63874,7 @@ typedef $$ProjectsTableCreateCompanionBuilder =
       Value<double?> locationLat,
       Value<double?> locationLng,
       Value<int?> geofenceRadiusM,
+      Value<String?> siteState,
       Value<DateTime?> startDate,
       Value<DateTime?> endDate,
       Value<String> status,
@@ -63833,6 +63890,7 @@ typedef $$ProjectsTableUpdateCompanionBuilder =
       Value<double?> locationLat,
       Value<double?> locationLng,
       Value<int?> geofenceRadiusM,
+      Value<String?> siteState,
       Value<DateTime?> startDate,
       Value<DateTime?> endDate,
       Value<String> status,
@@ -63881,6 +63939,11 @@ class $$ProjectsTableFilterComposer
 
   ColumnFilters<int> get geofenceRadiusM => $composableBuilder(
     column: $table.geofenceRadiusM,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteState => $composableBuilder(
+    column: $table.siteState,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -63949,6 +64012,11 @@ class $$ProjectsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get siteState => $composableBuilder(
+    column: $table.siteState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get startDate => $composableBuilder(
     column: $table.startDate,
     builder: (column) => ColumnOrderings(column),
@@ -64008,6 +64076,9 @@ class $$ProjectsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get siteState =>
+      $composableBuilder(column: $table.siteState, builder: (column) => column);
+
   GeneratedColumn<DateTime> get startDate =>
       $composableBuilder(column: $table.startDate, builder: (column) => column);
 
@@ -64056,6 +64127,7 @@ class $$ProjectsTableTableManager
                 Value<double?> locationLat = const Value.absent(),
                 Value<double?> locationLng = const Value.absent(),
                 Value<int?> geofenceRadiusM = const Value.absent(),
+                Value<String?> siteState = const Value.absent(),
                 Value<DateTime?> startDate = const Value.absent(),
                 Value<DateTime?> endDate = const Value.absent(),
                 Value<String> status = const Value.absent(),
@@ -64069,6 +64141,7 @@ class $$ProjectsTableTableManager
                 locationLat: locationLat,
                 locationLng: locationLng,
                 geofenceRadiusM: geofenceRadiusM,
+                siteState: siteState,
                 startDate: startDate,
                 endDate: endDate,
                 status: status,
@@ -64084,6 +64157,7 @@ class $$ProjectsTableTableManager
                 Value<double?> locationLat = const Value.absent(),
                 Value<double?> locationLng = const Value.absent(),
                 Value<int?> geofenceRadiusM = const Value.absent(),
+                Value<String?> siteState = const Value.absent(),
                 Value<DateTime?> startDate = const Value.absent(),
                 Value<DateTime?> endDate = const Value.absent(),
                 Value<String> status = const Value.absent(),
@@ -64097,6 +64171,7 @@ class $$ProjectsTableTableManager
                 locationLat: locationLat,
                 locationLng: locationLng,
                 geofenceRadiusM: geofenceRadiusM,
+                siteState: siteState,
                 startDate: startDate,
                 endDate: endDate,
                 status: status,

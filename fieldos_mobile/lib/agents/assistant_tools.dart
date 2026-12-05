@@ -18,6 +18,7 @@ import 'package:uuid/uuid.dart';
 import 'package:fieldos_mobile/auth/auth_service.dart' show Roles;
 import 'package:fieldos_mobile/auth/site_roles.dart' show siteAccessFor;
 import 'package:fieldos_mobile/core/format.dart';
+import 'package:fieldos_mobile/core/market.dart' show isIndia;
 import 'package:fieldos_mobile/data/app_database.dart';
 import 'package:fieldos_mobile/features/dashboard/project_cost_summary.dart';
 import 'package:fieldos_mobile/l10n/language.dart';
@@ -184,7 +185,10 @@ class AssistantTools {
             : trf('Set {title} to {p}%', {'title': t.title, 'p': _progress(i)});
       case 'add_worker':
         final p = await _project(i);
-        return trf('Add worker {name} at {site}', {'name': _text(i, 'name', 120), 'site': p.name});
+        // India: confirming the card is the person's statement that the
+        // worker is an adult, as the 18+ tick is on the add-worker form.
+        final added = trf('Add worker {name} at {site}', {'name': _text(i, 'name', 120), 'site': p.name});
+        return isIndia ? '$added · ${tr('This worker is 18 or older')}' : added;
       case 'mark_attendance':
         final p = await _project(i);
         final names = _names(i);

@@ -116,7 +116,8 @@ Future<Uint8List> buildBillPdf({
       );
 
   final client = bill.clientName;
-  final pos = placeOfSupply(ourGstin: profile.gstin, clientGstin: bill.clientGstin, interState: bill.interState);
+  final pos = placeOfSupply(
+      ourGstin: profile.gstin, clientGstin: bill.clientGstin, interState: bill.interState, siteState: project.siteState);
 
   doc.addPage(pw.MultiPage(
     pageFormat: marketPageFormat(),

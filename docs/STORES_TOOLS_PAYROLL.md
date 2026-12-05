@@ -58,9 +58,12 @@ not the daily-wage workers on the wage sheet.
   - PF: 12% employee and 12% company on the basic earned, up to ₹15,000.
   - ESI: when the full monthly salary is ₹21,000 or less, 0.75% employee and
     3.25% company on what was earned, rounded up to the rupee.
-  - Professional tax (Telangana and Andhra Pradesh slabs): nil up to
-    ₹15,000, ₹150 up to ₹20,000, ₹200 above. Other states: choose "No
-    professional tax" for now.
+  - Professional tax by state, monthly: Telangana and Andhra Pradesh (nil up
+    to ₹15,000, ₹150 up to ₹20,000, ₹200 above), Karnataka (₹200 from
+    ₹25,000, ₹300 in February), Maharashtra (men and women rows; ₹300 in
+    February), West Bengal and Gujarat. The slabs are in `payroll_rules.dart`.
+    Tamil Nadu, Kerala and the smaller states collect half-yearly or are not
+    built: choose "No professional tax" and pay it by hand.
   - Advance recovery never takes more than is owed or more than is left.
 - **Payslip** PDF with the company logo and address, shared on WhatsApp.
 - **Mark paid**: bank, UPI, cash or cheque. For staff charged to a site, the
