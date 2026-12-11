@@ -93,15 +93,17 @@ test('an owner sees the site’s whole money and downloads it as Excel', async (
   expect(book.get('Client bills')![1]).toContain(40000);
 });
 
-test('a site engineer sees what was spent, never money received or client bills', async ({ page }) => {
+test('a site engineer sees only what they spent themselves, never money received or client bills', async ({ page }) => {
   const { eng, s } = await setUp();
+  // Since the finance-privacy migration (20261125130000) an engineer reads only the expenses they recorded.
+  await row(eng, 'site_expenses', { project_id: s, category: 'Tools', amount: 250, incurred_on: today(), recorded_by: eng.id, paid_to: 'Hardware shop', mode: 'cash' });
   await signIn(page, eng);
   await expect(page.getByTestId('company-name')).toHaveText('Asha Builders');
   await expect(page.getByTestId('company-money')).toHaveCount(0);
 
   await page.getByTestId('sites').getByRole('link', { name: 'Tower A' }).click();
   await page.getByTestId('tab-money').click();
-  await expect(page.getByTestId('fig-spent')).toContainText('₹16,300.00');
+  await expect(page.getByTestId('fig-spent')).toContainText('₹250.00');
   await expect(page.getByTestId('money-in-hidden')).toBeVisible();
   for (const id of ['fig-received', 'fig-balance', 'fig-due', 'money-received', 'money-bills']) {
     await expect(page.getByTestId(id)).toHaveCount(0);

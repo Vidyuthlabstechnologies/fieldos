@@ -3,7 +3,7 @@
 **Read this first.** It is the one page kept current for whoever (person or
 coding agent) takes the project over. Last updated 2026-12-05, app **1.8.4+29** (signed build
 in project files `launch/v1.8.4/`, not yet uploaded to Play),
-phone database schema **47**, 80 Supabase migrations, all of them live on
+phone database schema **47**, 81 Supabase migrations, all of them live on
 production except those in `supabase/deferred/`.
 
 Review 2026-12-05 (final audit round): India compliance (professional tax states, site state/IGST, 18+ checks), security round 2 (webhook DNS pinning, obfuscated release with private symbols zip), market features (what's new, labour card, Excel import, manpower plan) and UI fixes (navy app-bar tabs, role-based project tabs) merged; all migrations through `20261205120000` deployed with isolation checks. Open owner risk: production auto-confirms email sign-ups until custom SMTP (#147) is set.
