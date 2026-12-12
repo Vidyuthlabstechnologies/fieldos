@@ -1,8 +1,8 @@
 # FieldOS handover (current state)
 
 **Read this first.** It is the one page kept current for whoever (person or
-coding agent) takes the project over. Last updated 2026-12-12, app **1.8.4+29** (signed build
-in project files `launch/v1.8.4/`, not yet uploaded to Play),
+coding agent) takes the project over. Last updated 2026-12-12, app **1.8.5+30** (signed build
+in project files `launch/v1.8.5/`, not yet uploaded to Play),
 phone database schema **47**, 81 Supabase migrations, all of them live on
 production except those in `supabase/deferred/`.
 
