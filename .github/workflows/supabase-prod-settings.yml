@@ -20,6 +20,12 @@ name: supabase-prod-settings
 #                    pilot owner account (the pilots' domain) a 60-day
 #                    3-site pilot plan, PILOT-<n>, unless one is already
 #                    running. Prints counts only, never the addresses.
+#   custom SMTP      only when the apply_smtp box is ticked (#147): sends the
+#                    SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS / SMTP_FROM
+#                    repo secrets to Auth, raises the email rate limit, and
+#                    turns mailer_autoconfirm OFF (email confirmation ON).
+#                    Refuses to run if any of the five secrets is missing, so
+#                    sign-ups can never be left unable to get a mail.
 #   cron check       always: lists the background jobs, read only.
 #
 # Uses the SUPABASE_URL and SUPABASE_ACCESS_TOKEN secrets supabase-deploy
@@ -29,6 +35,10 @@ on:
     inputs:
       purge_verified_selfies:
         description: "Also delete stored selfies of check-in days already decided (cannot be undone)"
+        type: boolean
+        default: false
+      apply_smtp:
+        description: "Apply the SMTP_* secrets as Auth's custom mail server and turn email confirmation ON (#147)"
         type: boolean
         default: false
       pilot_plans:
@@ -46,6 +56,11 @@ jobs:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       OFFICE_URL: https://fieldos-mldynamic.netlify.app/office/
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      SMTP_FROM: ${{ secrets.SMTP_FROM }}
     steps:
       - name: Check secrets
         run: |
@@ -98,6 +113,35 @@ jobs:
             echo "Added $OFFICE_URL"
           fi
           echo "## Office redirect on the list: $OFFICE_URL" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Custom SMTP and email confirmation
+        if: ${{ inputs.apply_smtp }}
+        run: |
+          set -euo pipefail
+          missing=""
+          for v in SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS SMTP_FROM; do
+            [ -z "${!v}" ] && missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Add these repo secrets first, then re-run:$missing"; exit 1
+          fi
+          api="https://api.supabase.com/v1/projects/$REF/config/auth"
+          body=$(jq -n --arg h "$SMTP_HOST" --arg p "$SMTP_PORT" --arg u "$SMTP_USER" --arg w "$SMTP_PASS" --arg f "$SMTP_FROM" \
+            '{smtp_host:$h, smtp_port:$p, smtp_user:$u, smtp_pass:$w, smtp_admin_email:$f,
+              smtp_sender_name:"FieldOS", rate_limit_email_sent:100, mailer_autoconfirm:false}')
+          code=$(curl -sS -o resp.json -w '%{http_code}' -X PATCH "$api" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' -d "$body")
+          if [ "$code" != "200" ]; then
+            echo "::error::Supabase answered HTTP $code"; jq -r '.message // .' resp.json || true; exit 1
+          fi
+          rm -f resp.json
+          code=$(curl -sS -o cur.json -w '%{http_code}' "$api" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN")
+          [ "$code" = "200" ] || { echo "::error::reading back: HTTP $code"; exit 1; }
+          [ "$(jq -r '.mailer_autoconfirm' cur.json)" = "false" ] || { echo "::error::mailer_autoconfirm is still on"; exit 1; }
+          [ "$(jq -r '.smtp_host // empty' cur.json)" = "$SMTP_HOST" ] || { echo "::error::smtp_host did not stick"; exit 1; }
+          echo "SMTP host set, email confirmation ON, email limit $(jq -r .rate_limit_email_sent cur.json)/h"
+          echo "## Custom SMTP set; email confirmation ON" >> "$GITHUB_STEP_SUMMARY"
+          rm -f cur.json
 
       - name: Auth settings audit (read only)
         run: |
