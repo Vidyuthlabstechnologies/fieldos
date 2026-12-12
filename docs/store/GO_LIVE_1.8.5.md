@@ -63,7 +63,6 @@ Production needs **at least 12 testers opted in for 14 days in a row**.
 1. In the closed track open **Testers**, create or pick an email list or Google Group, add 12 or more Gmail addresses (aim for 15 in case some drop out).
 2. Copy the **opt-in link** and send it to each tester. Each tester must open it on a phone signed in with that Gmail, tap **Become a tester**, then install FieldOS from Play.
 3. Testers should stay opted in for 14 days; opening the app once or twice is enough. Payment bypass code for testers: the reviewer/tester code in the project notes.
-4. If the 14-day count was already running on an earlier build, it keeps counting; the new build just replaces the release.
 
 ## Step 3. Apply for production (after day 14)
 
