@@ -1,0 +1,88 @@
+name: webhook-live-test
+
+# One click proves company webhooks really deliver on production. It makes a
+# throwaway company ("zz-webhook-live-test"), two webhooks on it (one pointed
+# at an address that answers 200, one at an address that answers 500), queues a
+# ping on each, calls the live webhook-dispatch function, and reads back what
+# happened. It then deletes the throwaway company (its webhooks and deliveries
+# go with it). It touches no customer data. The addresses are httpbin.org's
+# echo endpoints; the payload is the standard test ping with a throwaway id.
+#
+# Expected: the 200 ping is delivered with last_status 200, the 500 ping stays
+# pending with last_status 500 and a retry time (backoff), and a private
+# address (https://localhost/) is refused when a webhook is created.
+#
+# Uses the SUPABASE_URL and SUPABASE_ACCESS_TOKEN secrets supabase-deploy has.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ vars.LINUX_RUNNER || 'ubuntu-latest' }}
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - name: Run the live test
+        run: |
+          set -uo pipefail
+          [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Missing secrets"; exit 1; }
+          REF=$(echo "$SUPABASE_URL" | sed -E 's#https?://([^.]+)\..*#\1#')
+          q() { # run SQL, print the JSON rows
+            local body; body=$(jq -n --arg q "$1" '{query: $q}')
+            curl -sS -X POST "https://api.supabase.com/v1/projects/$REF/database/query" \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' -d "$body"
+          }
+          cleanup() { q "delete from public.companies where name = 'zz-webhook-live-test';" >/dev/null; }
+          trap cleanup EXIT
+          cleanup
+
+          echo "== setup"
+          q "insert into public.companies (name) values ('zz-webhook-live-test');" >/dev/null
+          setup=$(q "
+            with c as (select id from public.companies where name = 'zz-webhook-live-test'),
+            ok as (select public.webhook_insert((select id from c), 'https://httpbin.org/post', array['*'], 'live test 200', null, null) as w),
+            bad as (select public.webhook_insert((select id from c), 'https://httpbin.org/status/500', array['*'], 'live test 500', null, null) as w)
+            select (ok.w->>'id') as ok_id, (bad.w->>'id') as bad_id from ok, bad;")
+          echo "$setup" | jq -c 'map(del(.secret))' 2>/dev/null || echo "$setup" | head -c 400
+          OK_ID=$(echo "$setup" | jq -r '.[0].ok_id // empty'); BAD_ID=$(echo "$setup" | jq -r '.[0].bad_id // empty')
+          [ -n "$OK_ID" ] && [ -n "$BAD_ID" ] || { echo "::error::could not create the test webhooks"; exit 1; }
+
+          echo "== private address must be refused"
+          refused=$(q "select public.webhook_url_ok('https://localhost/x') as localhost, public.webhook_url_ok('https://10.0.0.1/x') as ip, public.webhook_url_ok('http://httpbin.org/x') as plain_http, public.webhook_url_ok('https://httpbin.org/post') as public_ok;")
+          echo "$refused"
+
+          echo "== queue one ping on each"
+          q "insert into public.company_webhook_deliveries (webhook_id, company_id, event_type, payload)
+             select w.id, w.company_id, 'ping', jsonb_build_object('id', gen_random_uuid(), 'type', 'ping', 'created_at', now(), 'company_id', w.company_id, 'data', jsonb_build_object('message', 'Live test from FieldOS. Safe to ignore.'))
+             from public.company_webhooks w where w.id in ('$OK_ID', '$BAD_ID');" >/dev/null
+
+          echo "== call the live webhook-dispatch function"
+          code=$(curl -sS -o dispatch.json -w '%{http_code}' -X POST "https://$REF.supabase.co/functions/v1/webhook-dispatch" -H 'content-type: application/json' -d '{}')
+          echo "HTTP $code"; head -c 400 dispatch.json; echo
+
+          echo "== result"
+          res=$(q "select w.description, d.status, d.attempts, d.last_status, left(coalesce(d.last_error,''), 120) as last_error, d.next_attempt_at > now() as retry_scheduled
+                   from public.company_webhook_deliveries d join public.company_webhooks w on w.id = d.webhook_id
+                   where w.id in ('$OK_ID', '$BAD_ID') order by w.description;")
+          echo "$res" | jq -c '.[]'
+          {
+            echo "## Webhook live test"
+            echo "dispatch HTTP $code"
+            echo '```'; echo "$res" | jq -c '.[]'; echo "$refused" | jq -c '.[]'; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          ok_status=$(echo "$res" | jq -r '[.[] | select(.description=="live test 200")][0].status')
+          ok_last=$(echo "$res" | jq -r '[.[] | select(.description=="live test 200")][0].last_status')
+          bad_status=$(echo "$res" | jq -r '[.[] | select(.description=="live test 500")][0].status')
+          bad_last=$(echo "$res" | jq -r '[.[] | select(.description=="live test 500")][0].last_status')
+          bad_retry=$(echo "$res" | jq -r '[.[] | select(.description=="live test 500")][0].retry_scheduled')
+          fail=0
+          [ "$ok_status" = "delivered" ] && [ "$ok_last" = "200" ] || { echo "::error::the 200 ping was not delivered ($ok_status/$ok_last)"; fail=1; }
+          [ "$bad_status" = "pending" ] && [ "$bad_last" = "500" ] && [ "$bad_retry" = "true" ] || { echo "::error::the 500 ping did not back off ($bad_status/$bad_last/$bad_retry)"; fail=1; }
+          echo "$refused" | jq -e '.[0] | (.localhost == false and .ip == false and .plain_http == false and .public_ok == true)' >/dev/null || { echo "::error::address check wrong"; fail=1; }
+          [ "$fail" = 0 ] && echo "PASS"
+          exit $fail
