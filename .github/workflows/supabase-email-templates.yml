@@ -8,9 +8,10 @@ name: supabase-email-templates
 #   Reset password  Forgot password           "Your FieldOS password reset code"
 #
 # The hosted project does not read supabase/config.toml, so this is how the
-# templates reach production. Run it before supabase-prod-settings with
-# apply_smtp, which turns email confirmation on. Safe to run again. Only these
-# three subjects and bodies are changed.
+# templates reach production. On the free plan Supabase refuses this until the
+# project has its own mail server, so the order is: supabase-prod-settings with
+# apply_smtp, then this, then supabase-prod-settings with confirm_email. Safe
+# to run again. Only these three subjects and bodies are changed.
 #
 # Needs secrets SUPABASE_URL and SUPABASE_ACCESS_TOKEN (already set for
 # supabase-deploy).
