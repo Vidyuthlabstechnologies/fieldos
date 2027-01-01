@@ -22,10 +22,15 @@ name: supabase-prod-settings
 #                    running. Prints counts only, never the addresses.
 #   custom SMTP      only when the apply_smtp box is ticked (#147): sends the
 #                    SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS / SMTP_FROM
-#                    repo secrets to Auth, raises the email rate limit, and
-#                    turns mailer_autoconfirm OFF (email confirmation ON).
-#                    Refuses to run if any of the five secrets is missing, so
-#                    sign-ups can never be left unable to get a mail.
+#                    repo secrets to Auth and raises the email rate limit.
+#                    Refuses to run if any of the five secrets is missing.
+#                    Then run supabase-email-templates: Supabase only lets a
+#                    free project change its emails once it has its own sender.
+#   confirmation     only when the confirm_email box is ticked (#147): turns
+#                    mailer_autoconfirm OFF (email confirmation ON). Refuses
+#                    unless the sender is set and the sign-up email shows the
+#                    6-digit code the app asks for, so sign-ups can never be
+#                    left waiting for a mail they can't get or use.
 #   cron check       always: lists the background jobs, read only.
 #
 # Uses the SUPABASE_URL and SUPABASE_ACCESS_TOKEN secrets supabase-deploy
@@ -38,7 +43,11 @@ on:
         type: boolean
         default: false
       apply_smtp:
-        description: "Apply the SMTP_* secrets as Auth's custom mail server and turn email confirmation ON (#147)"
+        description: "Apply the SMTP_* secrets as Auth's custom mail server (#147)"
+        type: boolean
+        default: false
+      confirm_email:
+        description: "Turn email confirmation ON; needs the mail server and supabase-email-templates first (#147)"
         type: boolean
         default: false
       pilot_plans:
@@ -114,7 +123,7 @@ jobs:
           fi
           echo "## Office redirect on the list: $OFFICE_URL" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Custom SMTP and email confirmation
+      - name: Custom SMTP
         if: ${{ inputs.apply_smtp }}
         run: |
           set -euo pipefail
@@ -128,7 +137,7 @@ jobs:
           api="https://api.supabase.com/v1/projects/$REF/config/auth"
           body=$(jq -n --arg h "$SMTP_HOST" --arg p "$SMTP_PORT" --arg u "$SMTP_USER" --arg w "$SMTP_PASS" --arg f "$SMTP_FROM" \
             '{smtp_host:$h, smtp_port:$p, smtp_user:$u, smtp_pass:$w, smtp_admin_email:$f,
-              smtp_sender_name:"FieldOS", rate_limit_email_sent:100, mailer_autoconfirm:false}')
+              smtp_sender_name:"FieldOS", rate_limit_email_sent:100}')
           code=$(curl -sS -o resp.json -w '%{http_code}' -X PATCH "$api" \
             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' -d "$body")
           if [ "$code" != "200" ]; then
@@ -137,11 +146,36 @@ jobs:
           rm -f resp.json
           code=$(curl -sS -o cur.json -w '%{http_code}' "$api" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN")
           [ "$code" = "200" ] || { echo "::error::reading back: HTTP $code"; exit 1; }
-          [ "$(jq -r '.mailer_autoconfirm' cur.json)" = "false" ] || { echo "::error::mailer_autoconfirm is still on"; exit 1; }
           [ "$(jq -r '.smtp_host // empty' cur.json)" = "$SMTP_HOST" ] || { echo "::error::smtp_host did not stick"; exit 1; }
-          echo "SMTP host set, email confirmation ON, email limit $(jq -r .rate_limit_email_sent cur.json)/h"
-          echo "## Custom SMTP set; email confirmation ON" >> "$GITHUB_STEP_SUMMARY"
+          echo "SMTP host set, email limit $(jq -r .rate_limit_email_sent cur.json)/h"
+          echo "## Custom SMTP set" >> "$GITHUB_STEP_SUMMARY"
           rm -f cur.json
+
+      - name: Email confirmation
+        if: ${{ inputs.confirm_email }}
+        run: |
+          set -euo pipefail
+          api="https://api.supabase.com/v1/projects/$REF/config/auth"
+          code=$(curl -sS -o cur.json -w '%{http_code}' "$api" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN")
+          [ "$code" = "200" ] || { echo "::error::reading auth config: HTTP $code"; exit 1; }
+          why=$(jq -r '[
+            (if (.smtp_host // "") == "" then "no mail server is set (run with apply_smtp)" else empty end),
+            (if ((.mailer_templates_confirmation_content // "") | contains("{{ .Token }}")) then empty
+             else "the sign-up email does not show the code (run supabase-email-templates)" end),
+            (if .mailer_otp_length == 6 then empty else "the code is \(.mailer_otp_length) digits, not 6" end)
+          ] | join("; ")' cur.json)
+          rm -f cur.json
+          [ -z "$why" ] || { echo "::error::Email confirmation left as it was: $why"; exit 1; }
+          code=$(curl -sS -o resp.json -w '%{http_code}' -X PATCH "$api" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' \
+            -d '{"mailer_autoconfirm": false}')
+          if [ "$code" != "200" ]; then
+            echo "::error::Supabase answered HTTP $code"; jq -r '.message // .' resp.json || true; exit 1
+          fi
+          [ "$(jq -r '.mailer_autoconfirm' resp.json)" = "false" ] || { echo "::error::mailer_autoconfirm is still on"; exit 1; }
+          rm -f resp.json
+          echo "Email confirmation ON"
+          echo "## Email confirmation ON" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Auth settings audit (read only)
         run: |
@@ -153,9 +187,10 @@ jobs:
           jq '{disable_signup, external_email_enabled, external_anonymous_users_enabled, mailer_autoconfirm,
                password_min_length, password_required_characters, rate_limit_email_sent, rate_limit_sms_sent,
                rate_limit_otp, rate_limit_verify, rate_limit_token_refresh, rate_limit_anonymous_users,
-               mailer_otp_exp, sms_otp_exp, jwt_exp, refresh_token_rotation_enabled,
+               mailer_otp_exp, mailer_otp_length, sms_otp_exp, jwt_exp, refresh_token_rotation_enabled,
                security_refresh_token_reuse_interval, security_update_password_require_reauthentication,
                security_manual_linking_enabled, mfa_max_enrolled_factors, site_url,
+               own_mail_server: ((.smtp_host // "") != ""),
                redirect_urls: ((.uri_allow_list // "") | split(",") | length)}' cur.json | tee audit.json
           { echo '## Auth settings (read only)'; echo '```json'; cat audit.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           rm -f cur.json audit.json
