@@ -51,7 +51,9 @@ for the code from the confirmation email.
 **Emails carry codes, not links.** The app's "Forgot password?" (and the
 sign-up confirmation, when it is on) asks the person to type the 6-digit
 code from the email. Supabase's default emails send a link to the Site URL
-instead, which is not the app. So:
+instead, which is not the app. Steps 1 and 2 are done by the
+**supabase-email-templates** workflow (Actions tab); run it before turning
+"Confirm email" on. By hand:
 
 1. Authentication -> Email Templates -> **Reset password**: subject "Your
    FieldOS password reset code", body = `supabase/templates/recovery.html`.
@@ -80,8 +82,8 @@ default Magic Link email, a link with no code, and Forgot PIN by email
 cannot work.
 
 Easiest: run the **supabase-email-templates** workflow from the Actions
-tab. It sets the subject and body below through the Management API and
-fails if the saved template doesn't show the code. Or by hand, in the
+tab. It sets this email and the two above through the Management API and
+fails if a saved template doesn't show the code. Or by hand, in the
 dashboard:
 
 1. Authentication -> Email Templates -> **Magic Link**.

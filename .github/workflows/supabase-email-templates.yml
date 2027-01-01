@@ -1,10 +1,16 @@
 name: supabase-email-templates
 
-# Sets the production Supabase project's "Magic Link" email (used by the
-# app's Forgot PIN sign-in code) from supabase/templates/magic_link.html,
-# subject "FieldOS verification code". The hosted project does not read
-# supabase/config.toml, so this is how the template reaches production.
-# Safe to run again. Only the magic-link subject and body are changed.
+# Sets the production Supabase project's three account emails from
+# supabase/templates/, so each one shows the code the app asks for:
+#
+#   Magic Link      Forgot PIN sign-in code   "FieldOS verification code"
+#   Confirm signup  new cloud account         "Your FieldOS code"
+#   Reset password  Forgot password           "Your FieldOS password reset code"
+#
+# The hosted project does not read supabase/config.toml, so this is how the
+# templates reach production. Run it before supabase-prod-settings with
+# apply_smtp, which turns email confirmation on. Safe to run again. Only these
+# three subjects and bodies are changed.
 #
 # Needs secrets SUPABASE_URL and SUPABASE_ACCESS_TOKEN (already set for
 # supabase-deploy).
@@ -23,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set the Magic Link email
+      - name: Set the account emails
         run: |
           set -euo pipefail
           missing=""
@@ -34,9 +40,16 @@ jobs:
             exit 1
           fi
           ref=$(echo "$SUPABASE_URL" | sed -E 's#https?://([^.]+)\..*#\1#')
-          body=$(jq -n --arg subject "FieldOS verification code" \
-            --rawfile content supabase/templates/magic_link.html \
-            '{mailer_subjects_magic_link: $subject, mailer_templates_magic_link_content: $content}')
+          body=$(jq -n \
+            --rawfile magic supabase/templates/magic_link.html \
+            --rawfile confirm supabase/templates/confirmation.html \
+            --rawfile recovery supabase/templates/recovery.html \
+            '{mailer_subjects_magic_link: "FieldOS verification code",
+              mailer_templates_magic_link_content: $magic,
+              mailer_subjects_confirmation: "Your FieldOS code",
+              mailer_templates_confirmation_content: $confirm,
+              mailer_subjects_recovery: "Your FieldOS password reset code",
+              mailer_templates_recovery_content: $recovery}')
           code=$(curl -sS -o resp.json -w '%{http_code}' -X PATCH \
             "https://api.supabase.com/v1/projects/$ref/config/auth" \
             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' -d "$body")
@@ -45,10 +58,14 @@ jobs:
             jq -r '.message // .' resp.json || true
             exit 1
           fi
-          subject=$(jq -r '.mailer_subjects_magic_link' resp.json)
-          has_token=$(jq -r '.mailer_templates_magic_link_content | contains("{{ .Token }}")' resp.json)
-          otp_exp=$(jq -r '.mailer_otp_exp' resp.json)
+          bad=""
+          for k in magic_link confirmation recovery; do
+            subject=$(jq -r --arg k "$k" '.["mailer_subjects_" + $k]' resp.json)
+            has_token=$(jq -r --arg k "$k" '.["mailer_templates_" + $k + "_content"] // "" | contains("{{ .Token }}")' resp.json)
+            echo "$k: subject \"$subject\", shows the code: $has_token"
+            echo "- $k: \"$subject\", code shown: $has_token" >> "$GITHUB_STEP_SUMMARY"
+            [ "$has_token" = "true" ] || bad="$bad $k"
+          done
+          jq -r '"Code length: \(.mailer_otp_length), lifetime (s): \(.mailer_otp_exp), confirmation off: \(.mailer_autoconfirm), own mail server set: \((.smtp_host // "") != "")"' resp.json
           rm -f resp.json
-          echo "Subject: $subject; template shows the code: $has_token; code lifetime (s): $otp_exp"
-          echo "## Magic Link email set: \"$subject\", code shown: $has_token, lifetime ${otp_exp}s" >> "$GITHUB_STEP_SUMMARY"
-          [ "$has_token" = "true" ] || { echo "::error::Template does not show the code"; exit 1; }
+          [ -z "$bad" ] || { echo "::error::Template does not show the code:$bad"; exit 1; }
